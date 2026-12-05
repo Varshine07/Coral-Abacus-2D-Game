@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 130" width="320" height="130">
+  <defs>
+    <linearGradient id="goldTitle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3a1"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="cyanTitle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#031126" flood-opacity="0.85"/>
+    </filter>
+  </defs>
+
+  <!-- Purple & Pink Coral Branches Behind -->
+  <g stroke="#04152e" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M44 95 C30 70 18 55 24 34 C29 22 38 30 37 44 C41 25 52 14 59 24 C63 32 54 48 52 60 C60 44 74 42 74 53 C74 64 58 75 56 95 Z" fill="#a855f7"/>
+    <path d="M250 96 C262 74 274 60 288 52 C296 48 298 58 286 67 C298 66 306 74 295 81 C282 88 270 92 262 102 Z" fill="#ec4899"/>
+    <path d="M62 106 C48 92 32 88 26 98 C22 108 38 118 62 114 Z" fill="#f97316"/>
+  </g>
+
+  <!-- Glowing Shell Accent -->
+  <g transform="translate(22, 82)">
+    <path d="M0 16 C0 4 14 0 22 6 C30 0 42 8 36 20 L18 28 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+    <line x1="18" y1="6" x2="18" y2="26" stroke="#fde68a" stroke-width="1.6"/>
+  </g>
+
+  <!-- CORAL -->
+  <g filter="url(#dropShadow)" transform="translate(168, 52)">
+    <text x="0" y="0" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', sans-serif" font-weight="900" font-size="44" letter-spacing="2" fill="url(#cyanTitle)" stroke="#062247" stroke-width="7" paint-order="stroke">CORAL</text>
+  </g>
+
+  <!-- ABACUS -->
+  <g filter="url(#dropShadow)" transform="translate(166, 98)">
+    <text x="0" y="0" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', sans-serif" font-weight="900" font-size="48" letter-spacing="1.5" fill="url(#goldTitle)" stroke="#082040" stroke-width="8" paint-order="stroke">ABACUS</text>
+  </g>
+
+  <!-- Floating Bubbles -->
+  <circle cx="96" cy="24" r="5" fill="#e0f7ff" fill-opacity="0.7" stroke="#38f9d7" stroke-width="1.4"/>
+  <circle cx="256" cy="30" r="4" fill="#e0f7ff" fill-opacity="0.65" stroke="#38f9d7" stroke-width="1.2"/>
+</svg>
