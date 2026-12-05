@@ -85,7 +85,7 @@
       const solids = this.getSolidObstacles(platforms, barriers);
       entity.onGround = false;
 
-      // Horizontal move
+      // Horizontal move against platforms and active tide barriers
       entity.x += dx;
       entity.x = clamp(entity.x, 16, this.worldWidth - entity.w - 16);
 
@@ -101,13 +101,13 @@
         }
       }
 
-      // Vertical move
+      // Vertical move against floor/shelf platforms (never teleport player onto top of a vertical tide gate)
       const prevBottom = entity.y + entity.h;
       entity.y += dy;
       entity.y = clamp(entity.y, 64, this.worldHeight - entity.h);
 
-      for (let i = 0; i < solids.length; i += 1) {
-        const s = solids[i];
+      for (let i = 0; i < platforms.length; i += 1) {
+        const s = platforms[i];
         if (s.oneWay) {
           if (!ignoreOneWay && dy >= 0 && prevBottom <= s.y + 8 && rectsOverlap(entity, s)) {
             entity.y = s.y - entity.h;
