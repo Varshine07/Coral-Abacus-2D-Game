@@ -81,9 +81,11 @@
       return true;
     }
 
-    moveAndCollide(entity, dx, dy, platforms, barriers, ignoreOneWay = false) {
+    moveAndCollide(entity, dx, dy, platforms, barriers, ignoreOneWay = false, ladderState = null) {
       const solids = this.getSolidObstacles(platforms, barriers);
       entity.onGround = false;
+      const onLadder = Boolean(ladderState && ladderState.active);
+      const climbingDown = Boolean(ladderState && ladderState.climbingDown);
 
       // Horizontal move against platforms and active tide barriers
       entity.x += dx;
@@ -92,6 +94,7 @@
       for (let i = 0; i < solids.length; i += 1) {
         const s = solids[i];
         if (s.oneWay) continue;
+        if (onLadder && s.y < 630 && s.h <= 40) continue;
         if (rectsOverlap(entity, s)) {
           if (dx > 0) {
             entity.x = s.x - entity.w;
@@ -101,7 +104,7 @@
         }
       }
 
-      // Vertical move against floor/shelf platforms (never teleport player onto top of a vertical tide gate)
+      // Vertical move against floor/shelf platforms
       const prevBottom = entity.y + entity.h;
       entity.y += dy;
       entity.y = clamp(entity.y, 64, this.worldHeight - entity.h);
@@ -110,6 +113,15 @@
         const s = platforms[i];
         if (s.oneWay) {
           if (!ignoreOneWay && dy >= 0 && prevBottom <= s.y + 8 && rectsOverlap(entity, s)) {
+            entity.y = s.y - entity.h;
+            entity.vy = 0;
+            entity.onGround = true;
+          }
+          continue;
+        }
+        if (onLadder && s.y < 630) {
+          // While on a ladder, allow climbing through shelf thickness; land cleanly on top surface unless climbing down
+          if (!climbingDown && dy >= 0 && prevBottom <= s.y + 6 && rectsOverlap(entity, s)) {
             entity.y = s.y - entity.h;
             entity.vy = 0;
             entity.onGround = true;
