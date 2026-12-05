@@ -1,0 +1,5 @@
+{
+  "enemy": "Nautilus Acoustic Sentry",
+  "states": ["IDLE", "PATROL", "SUSPICIOUS", "INVESTIGATING", "ALERT", "RETURN"],
+  "detection": "Acoustic wave radius + line-of-sight cone occluded by platforms and closed barriers"
+}

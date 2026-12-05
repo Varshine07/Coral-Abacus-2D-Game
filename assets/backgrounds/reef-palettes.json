@@ -1,0 +1,9 @@
+{
+  "environments": [
+    { "id": 1, "name": "The Quiet Reef", "palette": ["#062140", "#0b3b60", "#38f9d7", "#a855f7", "#fbbf24"] },
+    { "id": 2, "name": "The Sentry Walk", "palette": ["#051a36", "#0b2d52", "#22d3ee", "#10b981", "#f59e0b"] },
+    { "id": 3, "name": "The Shifting Shelves", "palette": ["#041e3a", "#0d446b", "#06b6d4", "#818cf8", "#34d399"] },
+    { "id": 4, "name": "The Echoing Abyss", "palette": ["#020b1d", "#071636", "#2dd4bf", "#c084fc", "#fb7185"] },
+    { "id": 5, "name": "The Final Ledger", "palette": ["#041733", "#0b2e5e", "#38f9d7", "#fbbf24", "#e879f9"] }
+  ]
+}

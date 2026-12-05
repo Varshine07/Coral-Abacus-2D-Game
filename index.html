@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coral Abacus – The Mystery of the Bioluminescent Reef</title>
+  <link rel="icon" type="image/svg+xml" href="assets/objects/coral-emblem.svg" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/menu.css" />
+  <link rel="stylesheet" href="styles/game.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div id="viewport-frame">
+      <!-- Primary 1280x720 Game Canvas -->
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Coral Abacus Game Canvas"></canvas>
+
+      <!-- Intro Sequence Overlay Controls -->
+      <div id="intro-overlay" class="ui-layer hidden">
+        <div class="intro-caption-box">
+          <p id="intro-caption-text"></p>
+        </div>
+        <button id="btn-skip-intro" class="reef-btn reef-btn-subtle" type="button">
+          Skip Intro <span class="key-badge">SPACE / ESC</span>
+        </button>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="main-menu-screen" class="ui-layer menu-screen hidden">
+        <div class="menu-backdrop-glow"></div>
+        <div class="menu-card">
+          <div class="logo-wrap">
+            <img src="assets/objects/coral-emblem.svg" alt="Coral Abacus Emblem" class="logo-emblem" />
+            <div class="logo-text-group">
+              <span class="logo-eyebrow">THE MYSTERY OF THE BIOLUMINESCENT REEF</span>
+              <h1 class="game-title">CORAL ABACUS</h1>
+            </div>
+          </div>
+
+          <p class="menu-tagline">
+            Balance the ancient ocean-current ledgers. Slip past sound-sensitive sentries. Restore the sunken reef.
+          </p>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="reef-btn reef-btn-primary" type="button">Play Adventure</button>
+            <button id="btn-level-select" class="reef-btn" type="button">Level Select</button>
+            <button id="btn-how-to-play" class="reef-btn" type="button">How to Play</button>
+            <button id="btn-replay-intro" class="reef-btn" type="button">Watch Opening Story</button>
+            <div class="menu-row-split">
+              <button id="btn-settings" class="reef-btn" type="button">Settings</button>
+              <button id="btn-credits" class="reef-btn" type="button">Credits</button>
+            </div>
+          </div>
+
+          <div class="menu-footer">
+            <button id="btn-menu-mute" class="icon-pill-btn" type="button" aria-label="Toggle Sound">
+              <span id="menu-sound-icon">🔊</span>
+              <span id="menu-sound-label">Audio On</span>
+            </button>
+            <span id="menu-progress-badge" class="progress-badge">Chambers Restored: 0 / 5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Screen -->
+      <div id="level-select-screen" class="ui-layer menu-screen hidden">
+        <div class="panel-modal panel-wide">
+          <div class="panel-header">
+            <h2>Select Reef Chamber</h2>
+            <button id="btn-close-levels" class="reef-btn reef-btn-small" type="button">Back</button>
+          </div>
+          <div id="level-cards-grid" class="level-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- How to Play Screen -->
+      <div id="how-to-play-screen" class="ui-layer menu-screen hidden">
+        <div class="panel-modal panel-wide">
+          <div class="panel-header">
+            <h2>Explorer's Field Guide</h2>
+            <button id="btn-close-howto" class="reef-btn reef-btn-small" type="button">Back</button>
+          </div>
+          <div class="howto-grid">
+            <section class="howto-block">
+              <h3>Movement &amp; Stealth</h3>
+              <ul class="key-list">
+                <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> <span>Move along reef shelves</span></li>
+                <li><kbd>Shift</kbd> (Hold) <span>Swim-dash faster (louder!)</span></li>
+                <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Climb coral ladders &amp; vents</span></li>
+                <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Climb down or crouch sneak</span></li>
+                <li><kbd>SPACE</kbd> <span>Hide inside kelp &amp; anemone alcoves</span></li>
+                <li><kbd>E</kbd> <span>Open / close nearby Abacus node</span></li>
+                <li><kbd>R</kbd> <span>Restart current chamber</span></li>
+                <li><kbd>ESC</kbd> <span>Pause game / close Abacus</span></li>
+              </ul>
+            </section>
+            <section class="howto-block">
+              <h3>Atoll-Current Abacus Rules</h3>
+              <p>Each ancient abacus has <strong>columns</strong> made of <strong>horizontal rails</strong> with numbered beads.</p>
+              <p>Slide beads to the <strong>right (glowing active side)</strong> using <strong>mouse drag/click</strong> or <strong>Arrow keys / WASD</strong> to add their value to that column's sum.</p>
+              <p>Match every column's <strong>Current Sum</strong> to its <strong>Target Sum</strong> to balance the node. Dragging slowly keeps noise low; fast clacking alerts nearby sentries!</p>
+              <h3>Dangers of the Reef</h3>
+              <p><strong>Sound-Sensitive Sentries</strong> patrol corridors and investigate ripples of noise. Hide in kelp alcoves or stay quiet until they pass.</p>
+              <p><strong>Calcifying Tide Barriers</strong> flash amber before crystallizing shut—time your crossings carefully.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Screen -->
+      <div id="settings-screen" class="ui-layer menu-screen hidden">
+        <div class="panel-modal">
+          <div class="panel-header">
+            <h2>Settings</h2>
+            <button id="btn-close-settings" class="reef-btn reef-btn-small" type="button">Back</button>
+          </div>
+          <div class="settings-body">
+            <label class="setting-row">
+              <span>Master Sound</span>
+              <button id="btn-settings-mute" class="reef-btn reef-btn-small" type="button">Enabled</button>
+            </label>
+            <label class="setting-row">
+              <span>Music Volume</span>
+              <input id="slider-music-vol" type="range" min="0" max="100" value="65" />
+            </label>
+            <label class="setting-row">
+              <span>SFX Volume</span>
+              <input id="slider-sfx-vol" type="range" min="0" max="100" value="80" />
+            </label>
+            <div class="setting-row danger-row">
+              <span>Reset Saved Progress</span>
+              <button id="btn-reset-save" class="reef-btn reef-btn-danger reef-btn-small" type="button">Reset Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits Screen -->
+      <div id="credits-screen" class="ui-layer menu-screen hidden">
+        <div class="panel-modal">
+          <div class="panel-header">
+            <h2>Credits</h2>
+            <button id="btn-close-credits" class="reef-btn reef-btn-small" type="button">Back</button>
+          </div>
+          <div class="credits-body">
+            <p class="credits-title">CORAL ABACUS: The Mystery of the Bioluminescent Reef</p>
+            <p>Crafted in HTML5 Canvas, CSS3, Vanilla JavaScript, and Web Audio Synthesis.</p>
+            <p>Features procedural bioluminescent cartoon animation, live mathematical bead physics, stealth sentry AI, calcifying tide barriers, and five handcrafted underwater chambers.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gameplay HUD Overlay -->
+      <div id="gameplay-hud" class="ui-layer hud-layer hidden">
+        <div class="hud-top-bar">
+          <div class="hud-cluster hud-level-info">
+            <span id="hud-level-badge" class="hud-badge">LEVEL 1</span>
+            <div class="hud-title-stack">
+              <span id="hud-level-name" class="hud-level-name">The Quiet Reef</span>
+              <span id="hud-ledger-progress" class="hud-sub">Ledger Nodes: 0 / 2</span>
+            </div>
+          </div>
+
+          <div id="hud-sums-container" class="hud-cluster hud-sums-panel" aria-live="polite"></div>
+
+          <div class="hud-cluster hud-status-group">
+            <div id="hud-timer-box" class="hud-pill hidden">
+              <span class="hud-pill-label">LEDGER</span>
+              <span id="hud-timer-value" class="hud-pill-value">04:00</span>
+            </div>
+
+            <div class="hud-meter-box">
+              <div class="hud-meter-header">
+                <span>NOISE</span>
+                <span id="hud-noise-val">0%</span>
+              </div>
+              <div class="hud-meter-track">
+                <div id="hud-noise-fill" class="hud-meter-fill"></div>
+              </div>
+            </div>
+
+            <div class="hud-pill">
+              <span class="hud-pill-label">SENTRIES</span>
+              <span id="hud-sentry-status" class="hud-status-dot status-calm">CALM</span>
+            </div>
+
+            <div class="hud-pill">
+              <span class="hud-pill-label">TIDE GATE</span>
+              <span id="hud-barrier-status" class="hud-status-dot status-open">OPEN</span>
+            </div>
+
+            <div class="hud-btn-group">
+              <button id="btn-hud-mute" class="hud-icon-btn" type="button" title="Toggle Audio">🔊</button>
+              <button id="btn-hud-restart" class="hud-icon-btn" type="button" title="Restart Level (R)">↻</button>
+              <button id="btn-hud-pause" class="hud-icon-btn" type="button" title="Pause (ESC)">❚❚</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-tutorial-banner" class="hud-tutorial-banner hidden"></div>
+        <div id="hud-interaction-prompt" class="hud-interaction-prompt hidden">
+          Press <kbd>E</kbd> or Click to Operate Abacus
+        </div>
+      </div>
+
+      <!-- Level Intro Card -->
+      <div id="level-intro-screen" class="ui-layer modal-overlay hidden">
+        <div class="level-intro-card">
+          <span id="intro-level-num" class="hud-badge">CHAMBER 1</span>
+          <h2 id="intro-level-title">The Quiet Reef</h2>
+          <p id="intro-level-desc"></p>
+          <div id="intro-level-meta" class="intro-meta"></div>
+          <button id="btn-start-level" class="reef-btn reef-btn-primary" type="button">Dive In</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-screen" class="ui-layer modal-overlay hidden">
+        <div class="panel-modal panel-compact">
+          <h2>Paused</h2>
+          <p class="modal-sub">The reef awaits your steady hand.</p>
+          <div class="modal-stack">
+            <button id="btn-resume" class="reef-btn reef-btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="reef-btn" type="button">Restart Chamber</button>
+            <button id="btn-pause-howto" class="reef-btn" type="button">Controls &amp; Rules</button>
+            <button id="btn-pause-menu" class="reef-btn reef-btn-subtle" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="level-complete-screen" class="ui-layer modal-overlay hidden">
+        <div class="panel-modal panel-compact celebrate-modal">
+          <span class="hud-badge badge-success">LEDGER BALANCED</span>
+          <h2 id="complete-level-title">Chamber Restored!</h2>
+          <p id="complete-stats" class="modal-sub"></p>
+          <div class="modal-stack">
+            <button id="btn-next-level" class="reef-btn reef-btn-primary" type="button">Next Chamber</button>
+            <button id="btn-complete-replay" class="reef-btn" type="button">Replay Chamber</button>
+            <button id="btn-complete-menu" class="reef-btn reef-btn-subtle" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="game-over-screen" class="ui-layer modal-overlay hidden">
+        <div class="panel-modal panel-compact danger-modal">
+          <span class="hud-badge badge-danger">CHAMBER LOCKED</span>
+          <h2>Detected in the Reef</h2>
+          <p id="gameover-reason" class="modal-sub">A sentry spotted your movement.</p>
+          <div class="modal-stack">
+            <button id="btn-retry-level" class="reef-btn reef-btn-primary" type="button">Retry Chamber</button>
+            <button id="btn-gameover-menu" class="reef-btn reef-btn-subtle" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Victory Overlay -->
+      <div id="victory-screen" class="ui-layer modal-overlay hidden">
+        <div class="victory-card">
+          <div class="victory-lines">
+            <p class="v-line v-line-1">THE FINAL LEDGER IS BALANCED</p>
+            <p class="v-line v-line-2">THE CORAL REEF IS RESTORED</p>
+            <h2 class="v-line v-line-3">YOU ARE THE GUARDIAN OF THE REEF</h2>
+          </div>
+          <p id="victory-summary" class="modal-sub"></p>
+          <div class="victory-actions">
+            <button id="btn-victory-replay" class="reef-btn reef-btn-primary" type="button">Play Again</button>
+            <button id="btn-victory-menu" class="reef-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts (ordered for zero-CORS file:// & HTTP compatibility) -->
+  <script defer src="js/gameState.js"></script>
+  <script defer src="js/saveManager.js"></script>
+  <script defer src="js/audioManager.js"></script>
+  <script defer src="js/inputManager.js"></script>
+  <script defer src="js/animationManager.js"></script>
+  <script defer src="js/collisionManager.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/abacus.js"></script>
+  <script defer src="js/puzzleManager.js"></script>
+  <script defer src="js/sentryAI.js"></script>
+  <script defer src="js/tideBarrier.js"></script>
+  <script defer src="js/levelManager.js"></script>
+  <script defer src="js/uiManager.js"></script>
+  <script defer src="js/gameEngine.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

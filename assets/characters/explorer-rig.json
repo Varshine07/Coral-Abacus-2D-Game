@@ -1,0 +1,14 @@
+{
+  "character": "Reef Explorer",
+  "rendering": "Procedural Vector-Cartoon Canvas Rig",
+  "palette": {
+    "suit": "#0d9488",
+    "suitHighlight": "#2dd4bf",
+    "helmetRim": "#e2e8f0",
+    "visorGlow": "#67e8f9",
+    "oxygenTank": "#f59e0b",
+    "wristDevice": "#38f9d7",
+    "lantern": "#fde047"
+  },
+  "animations": ["idle", "walk", "run", "interact", "slide_bead", "hide", "startled", "victory", "defeat"]
+}

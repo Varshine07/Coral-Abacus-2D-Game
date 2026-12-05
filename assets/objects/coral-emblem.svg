@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="reefGlow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#38f9d7" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#071936" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frameGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#f4a261"/>
+    </linearGradient>
+    <linearGradient id="beadCyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7ef9ff"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="beadCoral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8fab"/>
+      <stop offset="100%" stop-color="#9d4edd"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#071936" stroke="#22d3ee" stroke-width="3"/>
+  <circle cx="64" cy="64" r="54" fill="url(#reefGlow)"/>
+  <!-- Abacus Frame -->
+  <rect x="24" y="30" width="80" height="68" rx="12" fill="#0d2647" stroke="url(#frameGold)" stroke-width="4"/>
+  <!-- Rails -->
+  <line x1="30" y1="48" x2="98" y2="48" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="30" y1="64" x2="98" y2="64" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="30" y1="80" x2="98" y2="80" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Center divider -->
+  <line x1="64" y1="34" x2="64" y2="94" stroke="#ffd166" stroke-width="2" stroke-dasharray="3 3"/>
+  <!-- Beads -->
+  <circle cx="42" cy="48" r="7" fill="url(#beadCoral)" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="80" cy="48" r="7" fill="url(#beadCyan)" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="48" cy="64" r="7" fill="url(#beadCyan)" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="86" cy="64" r="7" fill="url(#beadCoral)" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="76" cy="80" r="7" fill="url(#beadCyan)" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="90" cy="80" r="7" fill="url(#beadCyan)" stroke="#fff" stroke-width="1.5"/>
+</svg>
