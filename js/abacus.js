@@ -210,7 +210,29 @@
       const height = 175 + maxRails * railStep;
       const x = (1280 - width) * 0.5;
       const y = (720 - height) * 0.5 + 16;
-      return { x, y, width, height, colWidth, railStep, colGap: 18 };
+      const closeBtn = { x: x + width - 46, y: y + 14, w: 30, h: 30 };
+      const resetBtn = { x: x + width - 122, y: y + 14, w: 68, h: 30 };
+      return { x, y, width, height, colWidth, railStep, colGap: 18, closeBtn, resetBtn };
+    }
+
+    resetAllBeads() {
+      for (let c = 0; c < this.columns.length; c += 1) {
+        const col = this.columns[c];
+        for (let r = 0; r < col.rails.length; r += 1) {
+          const rail = col.rails[r];
+          for (let b = 0; b < rail.beads.length; b += 1) {
+            const bead = rail.beads[b];
+            bead.active = false;
+            bead.pos = MIN_POS + b * BEAD_SPACING;
+            bead.targetPos = bead.pos;
+          }
+        }
+      }
+      this.recalculate();
+    }
+
+    isPointInRect(px, py, rect) {
+      return Boolean(rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h);
     }
 
     handleInteractiveInput(dt, input, player, audioManager, animationManager) {
@@ -270,9 +292,19 @@
         }
       }
 
-      // Mouse dragging & clicking on beads
+      // Mouse dragging & clicking on beads or panel buttons
       const ptr = input.pointer;
       if (ptr.justDown) {
+        if (this.isPointInRect(ptr.x, ptr.y, layout.closeBtn)) {
+          this.requestClose = true;
+          return;
+        }
+        if (this.isPointInRect(ptr.x, ptr.y, layout.resetBtn)) {
+          this.resetAllBeads();
+          if (audioManager) audioManager.playSfx('abacus_close');
+          player.addNoise(8, animationManager, '#fbbf24');
+          return;
+        }
         const hit = this._hitTestBead(ptr.x, ptr.y, layout);
         if (hit) {
           this.selectedCol = hit.colIdx;
@@ -463,11 +495,35 @@
       ctx.fillStyle = '#93c5fd';
       ctx.fillText('Drag beads slowly (low noise) or use Arrows/WASD + Tab. Press E or ESC to step back.', x + 28, y + 58);
 
-      // Ledger Status Pill
+      // Ledger Status Pill & Panel Action Buttons
       ctx.textAlign = 'right';
-      ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+      ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
       ctx.fillStyle = this.solved ? '#34d399' : '#fbbf24';
-      ctx.fillText(this.solved ? 'NODE BALANCED ✓' : 'BALANCE INCOMPLETE', x + width - 28, y + 36);
+      ctx.fillText(this.solved ? 'NODE BALANCED ✓' : 'BALANCE INCOMPLETE', layout.resetBtn.x - 14, y + 34);
+
+      // Reset Button
+      ctx.fillStyle = 'rgba(15, 43, 82, 0.9)';
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(layout.resetBtn.x, layout.resetBtn.y, layout.resetBtn.w, layout.resetBtn.h, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RESET', layout.resetBtn.x + layout.resetBtn.w * 0.5, layout.resetBtn.y + 19);
+
+      // Close Button
+      ctx.fillStyle = 'rgba(159, 18, 57, 0.65)';
+      ctx.strokeStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.roundRect(layout.closeBtn.x, layout.closeBtn.y, layout.closeBtn.w, layout.closeBtn.h, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+      ctx.fillText('✕', layout.closeBtn.x + layout.closeBtn.w * 0.5, layout.closeBtn.y + 20);
 
       // Render columns
       const startX = x + 32;
@@ -514,9 +570,14 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Active zone tint on right half
+        // Active zone tint on right half & subtle zone labels
         ctx.fillStyle = 'rgba(56, 249, 215, 0.06)';
         ctx.fillRect(midX, topY - 18, railX + railW - midX, colH - 68);
+        ctx.font = 'bold 9px "Trebuchet MS", sans-serif';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.fillText('OFF', railX + railW * 0.25, topY - 22);
+        ctx.fillStyle = 'rgba(56, 249, 215, 0.78)';
+        ctx.fillText('ACTIVE', railX + railW * 0.75, topY - 22);
 
         // Horizontal rails and beads
         for (let r = 0; r < col.rails.length; r += 1) {
