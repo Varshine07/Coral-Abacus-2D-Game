@@ -273,7 +273,6 @@
       ctx.translate(cx, bottomY);
       ctx.scale(this.facing, 1);
 
-      // Slight dimming & stealth outline if hidden in alcove
       if (this.isHiding) {
         ctx.globalAlpha = 0.65;
       }
@@ -283,17 +282,18 @@
       let legSwing = 0;
       let armReach = 0;
       let crouchScaleY = 1;
+      const hairWave = Math.sin(t * 4.5) * 4.5 + (Math.abs(this.vx) > 20 ? -5 : 0);
 
       if (this.animState === PLAYER_ANIMS.WALK) {
         bobY = Math.abs(Math.sin(t * 9)) * -3.5;
-        legSwing = Math.sin(t * 9) * 9;
+        legSwing = Math.sin(t * 9) * 10;
         tilt = 0.06;
       } else if (this.animState === PLAYER_ANIMS.RUN) {
         bobY = Math.abs(Math.sin(t * 15)) * -5;
         legSwing = Math.sin(t * 15) * 14;
         tilt = 0.16;
       } else if (this.animState === PLAYER_ANIMS.HIDE) {
-        crouchScaleY = 0.78;
+        crouchScaleY = 0.76;
         bobY = Math.sin(t * 2.2) * 1.2;
       } else if (this.animState === PLAYER_ANIMS.INTERACT) {
         armReach = 10 + Math.sin(t * 5) * 2;
@@ -302,11 +302,11 @@
         armReach = 14 + Math.sin(t * 26) * 5;
         tilt = 0.12;
       } else if (this.animState === PLAYER_ANIMS.STARTLED) {
-        bobY = -Math.abs(Math.sin(t * 24)) * 6;
+        bobY = -Math.abs(Math.sin(t * 24)) * 7;
         tilt = -0.14;
       } else if (this.animState === PLAYER_ANIMS.VICTORY) {
         bobY = Math.sin(t * 6) * -7;
-        armReach = -12;
+        armReach = -14;
       } else if (this.animState === PLAYER_ANIMS.DEFEAT) {
         tilt = -0.55;
         crouchScaleY = 0.72;
@@ -317,50 +317,70 @@
       ctx.scale(1, crouchScaleY);
 
       // Soft shadow on reef floor
-      ctx.fillStyle = 'rgba(0, 10, 25, 0.38)';
+      ctx.fillStyle = 'rgba(0, 10, 25, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 16, 4.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 17, 4.8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Oxygen tank behind torso
-      ctx.fillStyle = '#f59e0b';
-      ctx.strokeStyle = '#78350f';
+      // Yellow-Gold Oxygen Tank behind torso
+      const tankGrad = ctx.createLinearGradient(-17, -45, -7, -20);
+      tankGrad.addColorStop(0, '#fde047');
+      tankGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = tankGrad;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-16, -45, 10, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Valve cap
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-13, -49, 4, 4);
+
+      // Flowing Brown Ponytail Hair (trailing out behind helmet)
+      ctx.fillStyle = '#7c2d12';
+      ctx.strokeStyle = '#3b1206';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(-14, -42, 9, 22, 4);
+      ctx.moveTo(-10, -56);
+      ctx.quadraticCurveTo(-24, -62 + hairWave * 0.5, -28, -48 + hairWave);
+      ctx.quadraticCurveTo(-22, -42 + hairWave * 0.6, -15, -46);
+      ctx.quadraticCurveTo(-18, -50, -10, -52);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Legs / diving boots
-      ctx.strokeStyle = '#0f766e';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-4, -20);
-      ctx.lineTo(-5 - legSwing * 0.65, -4);
-      ctx.moveTo(4, -20);
-      ctx.lineTo(5 + legSwing * 0.65, -4);
-      ctx.stroke();
+      // Back Leg & Boot
+      this._drawLeg(ctx, -4, -20, -5 - legSwing * 0.65, -3, '#0f766e');
+      // Front Leg & Boot with Knee Pad
+      this._drawLeg(ctx, 4, -20, 5 + legSwing * 0.65, -3, '#14b8a6');
 
-      // Teal diving suit torso
-      const suitGrad = ctx.createLinearGradient(-11, -44, 12, -16);
+      // Teal Diving Suit Torso with Shoulder Trim & Golden Belt
+      const suitGrad = ctx.createLinearGradient(-11, -45, 12, -16);
       suitGrad.addColorStop(0, '#2dd4bf');
       suitGrad.addColorStop(1, '#0f766e');
       ctx.fillStyle = suitGrad;
       ctx.strokeStyle = '#042f2e';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(-11, -43, 22, 25, 8);
+      ctx.roundRect(-11, -44, 22, 26, 8);
       ctx.fill();
       ctx.stroke();
 
-      // Chest emblem stripe
-      ctx.fillStyle = '#38f9d7';
-      ctx.fillRect(-5, -36, 10, 3);
+      // Golden belt & glowing chest emblem
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-10, -25, 20, 4.5);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-3, -25.5, 6, 5.5);
 
-      // Front arm + glowing cyan wrist device + small underwater lantern
+      ctx.fillStyle = '#38f9d7';
+      ctx.beginPath();
+      ctx.arc(2, -35, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front Arm + Glowing Cyan Wrist Device + Gloved Hand
       ctx.save();
-      ctx.translate(6, -37);
+      ctx.translate(6, -38);
       const armAngle = this.animState === PLAYER_ANIMS.VICTORY
         ? -1.25
         : (this.animState === PLAYER_ANIMS.INTERACT || this.animState === PLAYER_ANIMS.SLIDE_BEAD)
@@ -368,113 +388,167 @@
           : Math.sin(t * 4) * 0.08 - legSwing * 0.03;
       ctx.rotate(armAngle);
       ctx.strokeStyle = '#14b8a6';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(13, 8);
+      ctx.lineTo(13, 9);
       ctx.stroke();
 
-      // Cyan wrist device
+      // Cyan wrist device glow
       ctx.fillStyle = '#38f9d7';
+      ctx.strokeStyle = '#083344';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(7, 3, 6, 5, 2);
+      ctx.roundRect(6, 3, 7, 5.5, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dark navy gloved hand
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(14, 10, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Small underwater lantern in hand
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(16, 10, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Warm lantern cone
-      const glow = ctx.createRadialGradient(16, 10, 2, 16, 10, 44);
-      glow.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
-      glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      // Small underwater lantern glow
+      const glow = ctx.createRadialGradient(14, 10, 2, 14, 10, 38);
+      glow.addColorStop(0, 'rgba(56, 249, 215, 0.42)');
+      glow.addColorStop(1, 'rgba(56, 249, 215, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(16, 10, 44, 0, Math.PI * 2);
+      ctx.arc(14, 10, 38, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Transparent diving helmet + friendly determined face
-      ctx.fillStyle = '#e2e8f0';
+      // Metallic Collar Ring
+      ctx.fillStyle = '#94a3b8';
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, -53, 13.5, 0, Math.PI * 2);
+      ctx.roundRect(-12, -46, 24, 5.5, 3);
       ctx.fill();
       ctx.stroke();
 
-      // Inner face
+      // Transparent Rounded Glass Diving Helmet
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, -56, 15.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner Cartoon Head & Warm Face
       ctx.fillStyle = '#fed7aa';
       ctx.beginPath();
-      ctx.arc(1, -53, 8.8, 0, Math.PI * 2);
+      ctx.arc(1, -55.5, 10.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hair tuft
+      // Brown Front Hair Fringe
       ctx.fillStyle = '#7c2d12';
       ctx.beginPath();
-      ctx.arc(-1, -58, 7, Math.PI, Math.PI * 2);
+      ctx.arc(0, -59.5, 9.8, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.quadraticCurveTo(4, -56, -4, -57);
+      ctx.closePath();
       ctx.fill();
 
-      // Eyes & expression
-      ctx.fillStyle = '#0f172a';
+      // Large Expressive Cartoon Eye & Eyebrow
       if (this.animState === PLAYER_ANIMS.DEFEAT) {
+        ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(2, -55);
-        ctx.lineTo(6, -51);
-        ctx.moveTo(6, -55);
-        ctx.lineTo(2, -51);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(5, -54, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-        // Determined eyebrow
-        ctx.strokeStyle = '#7c2d12';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
         ctx.moveTo(2.5, -57.5);
-        ctx.lineTo(7.5, -56.8);
+        ctx.lineTo(7, -53.5);
+        ctx.moveTo(7, -57.5);
+        ctx.lineTo(2.5, -53.5);
+        ctx.stroke();
+      } else {
+        // Eye sclera
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(5.2, -55.5, 3.2, 3.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Warm brown iris & dark pupil
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.arc(5.8, -55.5, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(6.0, -55.5, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        // Specular eye glint
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(5.0, -56.8, 0.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive eyebrow
+        ctx.strokeStyle = '#5c1d0c';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(2.5, -60.2);
+        ctx.lineTo(8.2, -59.2);
         ctx.stroke();
       }
 
-      // Friendly smile / gasp
+      // Smile / startled mouth
       ctx.strokeStyle = '#9a3412';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      if (this.animState === PLAYER_ANIMS.STARTLED) {
-        ctx.arc(5, -49.5, 2, 0, Math.PI * 2);
-      } else {
-        ctx.arc(4.5, -50.5, 3, 0.1, Math.PI * 0.85);
-      }
-      ctx.stroke();
-
-      // Glass visor sheen
-      ctx.fillStyle = 'rgba(103, 232, 249, 0.25)';
-      ctx.strokeStyle = '#67e8f9';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(0, -53, 12.2, 0, Math.PI * 2);
-      ctx.fill();
+      if (this.animState === PLAYER_ANIMS.STARTLED) {
+        ctx.arc(5.5, -50.8, 2.2, 0, Math.PI * 2);
+      } else {
+        ctx.arc(5.2, -51.8, 3.2, 0.1, Math.PI * 0.85);
+      }
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      // Glass Helmet Rim & Glossy Visor Arc
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(-4.5, -58, 3.5, 1.8, -0.5, 0, Math.PI * 2);
+      ctx.arc(0, -56, 14.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-5.5, -63, 4.8, 2.1, -0.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hiding shield icon
       if (this.isHiding) {
         ctx.scale(this.facing, 1);
         ctx.fillStyle = '#38f9d7';
         ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('HIDDEN', 0, -72);
+        ctx.fillText('HIDDEN', 0, -76);
       }
 
       ctx.restore();
+    }
+
+    _drawLeg(ctx, x1, y1, x2, y2, suitColor) {
+      ctx.strokeStyle = suitColor;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Knee pad
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc((x1 + x2) * 0.5 + 1.5, (y1 + y2) * 0.5, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Diving boot with gold buckle
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(x2 - 4, y2 - 2, 10, 5.5, 2.5);
+      ctx.fill();
+      ctx.stroke();
     }
   }
 
