@@ -176,6 +176,20 @@
         return;
       }
 
+      if (st === GAME_STATES.LEVEL_COMPLETE && this.inputManager.wasAnyPressed(['Enter', 'Space'])) {
+        if (this.currentLevel && this.currentLevel.id < 5) {
+          this.startLevelIntro(this.currentLevel.id + 1);
+        }
+        return;
+      }
+
+      if (st === GAME_STATES.GAME_OVER && this.inputManager.wasAnyPressed(['Enter', 'r'])) {
+        if (this.currentLevel) {
+          this.loadAndStartLevel(this.currentLevel.id, false);
+        }
+        return;
+      }
+
       if (st !== GAME_STATES.PLAYING && st !== GAME_STATES.INTERACTING) {
         return;
       }
