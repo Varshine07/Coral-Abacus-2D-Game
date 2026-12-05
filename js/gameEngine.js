@@ -199,6 +199,10 @@
       this.levelElapsed += dt;
 
       // Global gameplay hotkeys
+      if (this.inputManager.wasPressed('m')) {
+        this.audioManager.toggleMute();
+        this.uiManager.syncAudioControls();
+      }
       if (this.inputManager.wasPressed('r')) {
         this.loadAndStartLevel(this.currentLevel.id, false);
         return;
@@ -257,7 +261,8 @@
         this.player.update(dt, this.inputManager, this.currentLevel, this.collisionManager, this.animationManager, true);
         this.activeAbacus.handleInteractiveInput(dt, this.inputManager, this.player, this.audioManager, this.animationManager);
 
-        if (this.inputManager.wasAnyPressed(['e', 'Escape'])) {
+        if (this.inputManager.wasAnyPressed(['e', 'Escape']) || this.activeAbacus.requestClose) {
+          this.activeAbacus.requestClose = false;
           this.activeAbacus.dragging = null;
           this.activeAbacus = null;
           this.audioManager.playSfx('abacus_close');
