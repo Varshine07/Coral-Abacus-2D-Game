@@ -412,55 +412,77 @@
       const pulse = 0.5 + 0.5 * Math.sin(this.glowPulse);
 
       ctx.save();
-      // Halo behind abacus pedestal
       const haloColor = this.solved
-        ? `rgba(52, 211, 153, ${0.28 + pulse * 0.2})`
+        ? `rgba(52, 211, 153, ${0.34 + pulse * 0.2})`
         : locked
-          ? 'rgba(148, 163, 184, 0.14)'
+          ? 'rgba(148, 163, 184, 0.16)'
           : isNear
-            ? `rgba(56, 249, 215, ${0.34 + pulse * 0.2})`
-            : `rgba(34, 211, 238, ${0.18 + pulse * 0.1})`;
+            ? `rgba(56, 249, 215, ${0.42 + pulse * 0.24})`
+            : `rgba(34, 211, 238, ${0.22 + pulse * 0.12})`;
 
-      const rad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 58);
+      const rad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 62);
       rad.addColorStop(0, haloColor);
       rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = rad;
       ctx.beginPath();
-      ctx.arc(cx, cy, 58, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 62, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stone coral pedestal
-      ctx.fillStyle = '#0f2d52';
+      // Ornate golden & weathered stone outer frame
+      const stoneFrame = ctx.createLinearGradient(this.x, this.y, this.x, this.y + this.h);
+      stoneFrame.addColorStop(0, '#475569');
+      stoneFrame.addColorStop(1, '#1e293b');
+      ctx.fillStyle = stoneFrame;
       ctx.strokeStyle = this.solved ? '#34d399' : locked ? '#64748b' : '#fbbf24';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(this.x, this.y, this.w, this.h, 11);
+      ctx.roundRect(this.x, this.y, this.w, this.h, 10);
       ctx.fill();
       ctx.stroke();
 
-      // Mini rails and beads on world shrine
+      // Inner dark slate recess
+      ctx.fillStyle = '#0b1d36';
+      ctx.fillRect(this.x + 6, this.y + 8, this.w - 12, this.h - 16);
+
+      // Top Glowing Cyan Diamond Crest
+      ctx.fillStyle = locked ? '#64748b' : '#67e8f9';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, this.y - 9);
+      ctx.lineTo(cx + 9, this.y);
+      ctx.lineTo(cx, this.y + 8);
+      ctx.lineTo(cx - 9, this.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Mini golden rails with glossy blue & purple beads
       for (let i = 0; i < 3; i += 1) {
-        const ry = this.y + 18 + i * 16;
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2.2;
+        const ry = this.y + 20 + i * 16;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(this.x + 10, ry);
-        ctx.lineTo(this.x + this.w - 10, ry);
+        ctx.moveTo(this.x + 9, ry);
+        ctx.lineTo(this.x + this.w - 9, ry);
         ctx.stroke();
 
-        const bx = this.solved ? this.x + this.w - 18 : this.x + 18 + ((i % 2) * 14);
-        ctx.fillStyle = this.solved ? '#34d399' : (i === 1 ? '#f472b6' : '#38f9d7');
+        const bx = this.solved ? this.x + this.w - 17 : this.x + 18 + ((i % 2) * 14);
+        ctx.fillStyle = this.solved ? '#34d399' : (i === 1 ? '#c084fc' : '#38bdf8');
+        ctx.strokeStyle = '#082040';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(bx, ry, 5.2, 0, Math.PI * 2);
+        ctx.arc(bx, ry, 5.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
 
       // Status pill above shrine
       ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = this.solved ? '#6ee7b7' : locked ? '#cbd5e1' : '#fde68a';
+      ctx.fillStyle = this.solved ? '#6ee7b7' : locked ? '#cbd5e1' : '#fde047';
       const label = this.solved ? 'BALANCED' : locked ? 'LOCKED' : this.name.toUpperCase();
-      ctx.fillText(label, cx, this.y - 8);
+      ctx.fillText(label, cx, this.y - 14);
       ctx.restore();
     }
 
@@ -470,54 +492,111 @@
       const { x, y, width, height, colWidth, railStep, colGap } = layout;
 
       ctx.save();
-      // Subtle dim backdrop so world & sentries remain clearly visible around the abacus
-      ctx.fillStyle = 'rgba(2, 10, 24, 0.36)';
+      ctx.fillStyle = 'rgba(2, 12, 28, 0.34)';
       ctx.fillRect(0, 0, 1280, 720);
 
-      // Coral-stone Abacus Frame
-      const bgGrad = ctx.createLinearGradient(x, y, x, y + height);
-      bgGrad.addColorStop(0, 'rgba(9, 34, 68, 0.94)');
-      bgGrad.addColorStop(1, 'rgba(5, 20, 44, 0.96)');
-      ctx.fillStyle = bgGrad;
+      // Outer Stone + Golden Scrollwork Frame
+      const frameGrad = ctx.createLinearGradient(x, y, x, y + height);
+      frameGrad.addColorStop(0, '#546b7d');
+      frameGrad.addColorStop(0.5, '#334759');
+      frameGrad.addColorStop(1, '#1e2c3b');
+      ctx.fillStyle = frameGrad;
       ctx.strokeStyle = this.solved ? '#34d399' : '#fbbf24';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(x, y, width, height, 20);
+      ctx.roundRect(x - 10, y - 10, width + 20, height + 20, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden spiral corner medallions & glowing cyan side runes
+      const corners = [
+        [x + 6, y + 6],
+        [x + width - 6, y + 6],
+        [x + 6, y + height - 6],
+        [x + width - 6, y + height - 6]
+      ];
+      for (let i = 0; i < corners.length; i += 1) {
+        const [gx, gy] = corners[i];
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Top Center Glowing Cyan Diamond Crystal
+      const crestX = x + width * 0.5;
+      const crestY = y - 10;
+      const crystalGlow = ctx.createRadialGradient(crestX, crestY, 2, crestX, crestY, 34);
+      crystalGlow.addColorStop(0, 'rgba(103, 232, 249, 0.85)');
+      crystalGlow.addColorStop(1, 'rgba(103, 232, 249, 0)');
+      ctx.fillStyle = crystalGlow;
+      ctx.beginPath();
+      ctx.arc(crestX, crestY, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#67e8f9';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(crestX, crestY - 16);
+      ctx.lineTo(crestX + 16, crestY);
+      ctx.lineTo(crestX, crestY + 14);
+      ctx.lineTo(crestX - 16, crestY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner Carved Slate-Blue Panel
+      const bgGrad = ctx.createLinearGradient(x, y, x, y + height);
+      bgGrad.addColorStop(0, 'rgba(11, 35, 66, 0.96)');
+      bgGrad.addColorStop(1, 'rgba(6, 22, 46, 0.98)');
+      ctx.fillStyle = bgGrad;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 4, width - 8, height - 8, 16);
       ctx.fill();
       ctx.stroke();
 
       // Header bar
-      ctx.fillStyle = '#e0f7ff';
+      ctx.fillStyle = '#fde047';
       ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(this.name, x + 28, y + 36);
 
       ctx.font = '600 13px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#93c5fd';
+      ctx.fillStyle = '#bae6fd';
       ctx.fillText('Drag beads slowly (low noise) or use Arrows/WASD + Tab. Press E or ESC to step back.', x + 28, y + 58);
 
       // Ledger Status Pill & Panel Action Buttons
       ctx.textAlign = 'right';
       ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-      ctx.fillStyle = this.solved ? '#34d399' : '#fbbf24';
+      ctx.fillStyle = this.solved ? '#4ade80' : '#fde047';
       ctx.fillText(this.solved ? 'NODE BALANCED ✓' : 'BALANCE INCOMPLETE', layout.resetBtn.x - 14, y + 34);
 
       // Reset Button
-      ctx.fillStyle = 'rgba(15, 43, 82, 0.9)';
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle = '#0d4b82';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.roundRect(layout.resetBtn.x, layout.resetBtn.y, layout.resetBtn.w, layout.resetBtn.h, 8);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#bae6fd';
+      ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('RESET', layout.resetBtn.x + layout.resetBtn.w * 0.5, layout.resetBtn.y + 19);
 
       // Close Button
-      ctx.fillStyle = 'rgba(159, 18, 57, 0.65)';
-      ctx.strokeStyle = '#fda4af';
+      ctx.fillStyle = '#b91c1c';
+      ctx.strokeStyle = '#fbbf24';
       ctx.beginPath();
       ctx.roundRect(layout.closeBtn.x, layout.closeBtn.y, layout.closeBtn.w, layout.closeBtn.h, 8);
       ctx.fill();
@@ -536,16 +615,26 @@
         const colY = y + 76;
         const colH = height - 96;
 
-        // Column recessed stone backing
-        ctx.fillStyle = col.solved ? 'rgba(6, 78, 59, 0.42)' : 'rgba(12, 43, 78, 0.72)';
+        // Dark carved stone brick backing inside column
+        ctx.fillStyle = col.solved ? 'rgba(6, 78, 59, 0.5)' : 'rgba(17, 36, 62, 0.88)';
         ctx.strokeStyle = col.solved
           ? '#34d399'
-          : (c === this.selectedCol ? '#38f9d7' : 'rgba(147, 197, 253, 0.25)');
-        ctx.lineWidth = c === this.selectedCol ? 2.2 : 1.4;
+          : (c === this.selectedCol ? '#fde047' : 'rgba(251, 191, 36, 0.45)');
+        ctx.lineWidth = c === this.selectedCol ? 2.6 : 1.6;
         ctx.beginPath();
         ctx.roundRect(colX, colY, colWidth, colH, 14);
         ctx.fill();
         ctx.stroke();
+
+        // Subtle stone grid seams
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        for (let gy = topY - 12; gy < colY + colH - 40; gy += 36) {
+          ctx.beginPath();
+          ctx.moveTo(colX + 8, gy);
+          ctx.lineTo(colX + colWidth - 8, gy);
+          ctx.stroke();
+        }
 
         // Column Target Header
         ctx.textAlign = 'center';
@@ -554,7 +643,7 @@
         ctx.fillText(col.label, colX + colWidth * 0.5, colY + 18);
 
         ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = '#fde047';
         ctx.fillText(`TARGET: ${col.target}`, colX + colWidth * 0.5, colY + 38);
 
         // Center threshold divider (dormant left | active right)
@@ -562,7 +651,7 @@
         const railW = colWidth - 40;
         const midX = railX + railW * ACTIVE_THRESHOLD;
 
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -572,29 +661,38 @@
         ctx.setLineDash([]);
 
         // Active zone tint on right half & subtle zone labels
-        ctx.fillStyle = 'rgba(56, 249, 215, 0.06)';
+        ctx.fillStyle = 'rgba(56, 249, 215, 0.08)';
         ctx.fillRect(midX, topY - 22, railX + railW - midX, (colY + colH - 36) - (topY - 22));
         ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
         ctx.fillText('OFF', railX + railW * 0.25, colY + 58);
-        ctx.fillStyle = 'rgba(56, 249, 215, 0.85)';
+        ctx.fillStyle = 'rgba(56, 249, 215, 0.9)';
         ctx.fillText('ACTIVE', railX + railW * 0.75, colY + 58);
 
-        // Horizontal rails and beads
+        // Golden Horizontal Brass Rails and 3D Glossy Beads
         for (let r = 0; r < col.rails.length; r += 1) {
           const rail = col.rails[r];
           const railY = topY + r * railStep;
 
-          // Rail bar
-          ctx.strokeStyle = (c === this.selectedCol && r === this.selectedRail) ? '#67e8f9' : '#64748b';
-          ctx.lineWidth = 5;
+          // Metallic golden rail bar
+          const railGrad = ctx.createLinearGradient(railX, railY - 4, railX, railY + 4);
+          railGrad.addColorStop(0, '#fef08a');
+          railGrad.addColorStop(0.5, '#f59e0b');
+          railGrad.addColorStop(1, '#92400e');
+
+          ctx.strokeStyle = '#061529';
+          ctx.lineWidth = 8.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(railX, railY);
           ctx.lineTo(railX + railW, railY);
           ctx.stroke();
 
-          // Beads
+          ctx.strokeStyle = (c === this.selectedCol && r === this.selectedRail) ? '#67e8f9' : railGrad;
+          ctx.lineWidth = 5.5;
+          ctx.stroke();
+
+          // Beads (alternating bright cyan-blue & vibrant purple columns like reference!)
           for (let b = 0; b < rail.beads.length; b += 1) {
             const bead = rail.beads[b];
             const bx = railX + bead.pos * railW;
@@ -602,41 +700,54 @@
 
             if (isSelected) {
               ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 2.5;
+              ctx.lineWidth = 2.6;
               ctx.beginPath();
-              ctx.arc(bx, railY, 20, 0, Math.PI * 2);
+              ctx.arc(bx, railY, 21, 0, Math.PI * 2);
               ctx.stroke();
             }
 
-            const beadGrad = ctx.createRadialGradient(bx - 5, railY - 5, 2, bx, railY, 17);
+            const beadGrad = ctx.createRadialGradient(bx - 5, railY - 6, 2, bx, railY, 17);
             if (bead.value < 0) {
-              beadGrad.addColorStop(0, bead.active ? '#fda4af' : '#9f1239');
-              beadGrad.addColorStop(1, bead.active ? '#e11d48' : '#4c0519');
+              beadGrad.addColorStop(0, bead.active ? '#fda4af' : '#fb7185');
+              beadGrad.addColorStop(1, bead.active ? '#e11d48' : '#881337');
             } else if (bead.resonant) {
-              beadGrad.addColorStop(0, bead.active ? '#fde047' : '#d97706');
-              beadGrad.addColorStop(1, bead.active ? '#f59e0b' : '#78350f');
-            } else if (bead.active) {
-              beadGrad.addColorStop(0, '#a5f3fc');
-              beadGrad.addColorStop(1, '#06b6d4');
+              beadGrad.addColorStop(0, bead.active ? '#fef08a' : '#fbbf24');
+              beadGrad.addColorStop(1, bead.active ? '#f59e0b' : '#92400e');
+            } else if (c % 2 === 0) {
+              // Bright electric cyan-blue sphere
+              beadGrad.addColorStop(0, bead.active ? '#a5f3fc' : '#7dd3fc');
+              beadGrad.addColorStop(0.6, bead.active ? '#06b6d4' : '#0284c7');
+              beadGrad.addColorStop(1, bead.active ? '#0e7490' : '#1e3a8a');
             } else {
-              beadGrad.addColorStop(0, '#c084fc');
-              beadGrad.addColorStop(1, '#581c87');
+              // Rich vibrant purple-magenta sphere
+              beadGrad.addColorStop(0, bead.active ? '#f5d0fe' : '#e879f9');
+              beadGrad.addColorStop(0.6, bead.active ? '#c026d3' : '#9333ea');
+              beadGrad.addColorStop(1, bead.active ? '#701a75' : '#4c1d95');
             }
 
             ctx.fillStyle = beadGrad;
-            ctx.strokeStyle = bead.active ? '#38f9d7' : '#cbd5e1';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = bead.active ? '#fde047' : '#0f172a';
+            ctx.lineWidth = bead.active ? 2.4 : 2;
             ctx.beginPath();
-            ctx.arc(bx, railY, 16, 0, Math.PI * 2);
+            ctx.arc(bx, railY, 16.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
-            // Bead numerical value
-            ctx.fillStyle = '#ffffff';
+            // Glossy sphere specular shine
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.beginPath();
+            ctx.ellipse(bx - 5, railY - 6, 5, 2.8, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bead numerical value with dark outline for readability
             ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             const txt = bead.value > 0 ? `+${bead.value}` : `${bead.value}`;
+            ctx.strokeStyle = '#04152e';
+            ctx.lineWidth = 3;
+            ctx.strokeText(txt, bx, railY + 0.5);
+            ctx.fillStyle = '#ffffff';
             ctx.fillText(txt, bx, railY + 0.5);
             ctx.textBaseline = 'alphabetic';
           }
@@ -646,7 +757,7 @@
         const sumY = colY + colH - 14;
         ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = col.solved ? '#34d399' : (col.currentSum > col.target ? '#fb7185' : '#e0f2fe');
+        ctx.fillStyle = col.solved ? '#4ade80' : (col.currentSum > col.target ? '#fb7185' : '#ffffff');
         ctx.fillText(`SUM: ${col.currentSum}${col.solved ? ' ✓' : ''}`, colX + colWidth * 0.5, sumY);
       }
 
