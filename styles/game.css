@@ -341,3 +341,17 @@
   justify-content: center;
   gap: 14px;
 }
+
+@media (max-width: 960px) {
+  .hud-top-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-cluster {
+    padding: 5px 9px;
+  }
+  .hud-sums-panel {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
