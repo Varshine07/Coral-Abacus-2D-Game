@@ -143,15 +143,21 @@
         }
       }
 
-      // Check climbable ladders/vents
+      // Check climbable ladders/vents (prefer ladder leading in desired climb direction when stacked)
       let overlappingLadder = null;
       const ladders = level.ladders || [];
       const cx = this.x + this.w * 0.5;
+      const footY = this.y + this.h;
       for (let i = 0; i < ladders.length; i += 1) {
         const ld = ladders[i];
-        if (cx >= ld.x && cx <= ld.x + ld.w && this.y + this.h >= ld.y && this.y <= ld.y + ld.h) {
-          overlappingLadder = ld;
-          break;
+        if (cx >= ld.x && cx <= ld.x + ld.w && footY >= ld.y && this.y <= ld.y + ld.h) {
+          if (!overlappingLadder) {
+            overlappingLadder = ld;
+          } else if (moveUp && ld.y < overlappingLadder.y) {
+            overlappingLadder = ld;
+          } else if (moveDown && (ld.y + ld.h) > (overlappingLadder.y + overlappingLadder.h)) {
+            overlappingLadder = ld;
+          }
         }
       }
 
@@ -190,15 +196,22 @@
       }
 
       // Climbing vs underwater gravity
-      if (overlappingLadder && (moveUp || moveDown)) {
+      if (overlappingLadder && (moveUp || (moveDown && !this.onGround) || (moveDown && this.y + this.h <= overlappingLadder.y + 6))) {
         this.onLadder = true;
-      } else if (!overlappingLadder) {
+      } else if (!overlappingLadder || (this.onGround && !moveUp && !moveDown)) {
         this.onLadder = false;
       }
 
       if (this.onLadder) {
         const climbDir = (moveDown ? 1 : 0) - (moveUp ? 1 : 0);
         this.vy = climbDir * 175;
+        if (moveUp && overlappingLadder && this.y + this.h <= overlappingLadder.y) {
+          // Reached top of ladder cleanly onto shelf
+          this.y = overlappingLadder.y - this.h;
+          this.vy = 0;
+          this.onLadder = false;
+          this.onGround = true;
+        }
       } else {
         this.vy = Math.min(460, this.vy + 760 * dt + currentPushY * dt);
         if (moveUp && this.onGround && !this.isCrouching) {
@@ -215,8 +228,14 @@
         this.vy * dt,
         level.platforms,
         level.barriers,
-        ignoreOneWay
+        ignoreOneWay,
+        { active: this.onLadder, climbingDown: Boolean(moveDown) }
       );
+
+      // Disengage ladder cleanly when reaching the bottom floor while climbing down
+      if (this.onLadder && moveDown && this.onGround && overlappingLadder && this.y + this.h > overlappingLadder.y + 16) {
+        this.onLadder = false;
+      }
 
       // Noise calculation from movement
       const isMovingHoriz = Math.abs(dirX) > 0;
