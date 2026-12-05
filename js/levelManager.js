@@ -25,12 +25,14 @@
         'Climb the glowing coral ladder on the right with W / Up Arrow to reach the Sanctuary Abacus!'
       ],
       theme: {
-        skyTop: '#072a4f',
-        skyBottom: '#0b4a6f',
-        rayColor: 'rgba(103, 232, 249, 0.14)',
-        stoneFill: '#123e66',
-        stoneBorder: '#38f9d7',
-        coralColors: ['#22d3ee', '#c084fc', '#fbbf24'],
+        skyTop: '#169cc2',
+        skyMid: '#0d6e9e',
+        skyBottom: '#06335e',
+        rayColor: 'rgba(165, 243, 252, 0.2)',
+        stoneFill: '#1b4965',
+        stoneHighlight: '#5fa8d3',
+        stoneBorder: '#fbbf24',
+        coralColors: ['#a855f7', '#ec4899', '#f97316', '#38bdf8'],
         style: 'garden'
       },
       playerSpawn: { x: 96, y: 570 },
@@ -85,12 +87,14 @@
         'Wait for calcifying amber tide barriers to retract before crossing, and drag beads gently!'
       ],
       theme: {
-        skyTop: '#051e3e',
-        skyBottom: '#0a3359',
-        rayColor: 'rgba(56, 249, 215, 0.1)',
-        stoneFill: '#0f2d52',
-        stoneBorder: '#22d3ee',
-        coralColors: ['#34d399', '#38bdf8', '#f59e0b'],
+        skyTop: '#0e87b3',
+        skyMid: '#0a5582',
+        skyBottom: '#05294d',
+        rayColor: 'rgba(103, 232, 249, 0.17)',
+        stoneFill: '#164268',
+        stoneHighlight: '#4895ef',
+        stoneBorder: '#fbbf24',
+        coralColors: ['#34d399', '#a855f7', '#f97316', '#38bdf8'],
         style: 'walkway'
       },
       playerSpawn: { x: 64, y: 570 },
@@ -174,12 +178,14 @@
         'Periodic ocean current streams boost movement across gaps. Balance Lower and Mid Nodes to unlock the Crown Reef Node.'
       ],
       theme: {
-        skyTop: '#041f42',
-        skyBottom: '#0c456e',
-        rayColor: 'rgba(129, 140, 248, 0.13)',
-        stoneFill: '#10375e',
-        stoneBorder: '#34d399',
-        coralColors: ['#06b6d4', '#818cf8', '#34d399'],
+        skyTop: '#1089b8',
+        skyMid: '#0d4f82',
+        skyBottom: '#06264a',
+        rayColor: 'rgba(125, 211, 252, 0.18)',
+        stoneFill: '#17486f',
+        stoneHighlight: '#38bdf8',
+        stoneBorder: '#38f9d7',
+        coralColors: ['#ec4899', '#818cf8', '#34d399', '#fbbf24'],
         style: 'shelves'
       },
       playerSpawn: { x: 64, y: 570 },
@@ -281,12 +287,14 @@
         'Crouch (S or SPACE) across glowing amber shell zones to stay silent! Watch for negative (-2, -3) counter-beads.'
       ],
       theme: {
-        skyTop: '#020b1f',
-        skyBottom: '#081b3d',
-        rayColor: 'rgba(192, 132, 252, 0.1)',
-        stoneFill: '#0b1e3d',
+        skyTop: '#165294',
+        skyMid: '#183273',
+        skyBottom: '#0b1844',
+        rayColor: 'rgba(192, 132, 252, 0.16)',
+        stoneFill: '#1e3566',
+        stoneHighlight: '#818cf8',
         stoneBorder: '#c084fc',
-        coralColors: ['#c084fc', '#2dd4bf', '#fb7185'],
+        coralColors: ['#c084fc', '#f472b6', '#2dd4bf', '#fb923c'],
         style: 'abyss'
       },
       playerSpawn: { x: 615, y: 570 },
@@ -411,12 +419,14 @@
         'Balance all 4 outer Pillar Nodes (+25s stability each!) to unseal the Central Final Ledger.'
       ],
       theme: {
-        skyTop: '#04142e',
-        skyBottom: '#0b2c59',
-        rayColor: 'rgba(251, 191, 36, 0.14)',
-        stoneFill: '#122f59',
+        skyTop: '#1285b5',
+        skyMid: '#0e497a',
+        skyBottom: '#08224a',
+        rayColor: 'rgba(253, 224, 71, 0.16)',
+        stoneFill: '#1d4470',
+        stoneHighlight: '#fbbf24',
         stoneBorder: '#fbbf24',
-        coralColors: ['#fbbf24', '#38f9d7', '#e879f9'],
+        coralColors: ['#fbbf24', '#a855f7', '#ec4899', '#38f9d7'],
         style: 'sanctum'
       },
       playerSpawn: { x: 620, y: 570 },
@@ -621,119 +631,169 @@
       }
     }
 
-    renderBackground(ctx, level, time, victoryBoost = 0) {
+    renderBackground(ctx, level, time, victoryBoost = 0, parallaxX = 0) {
       const theme = level.theme;
       const grad = ctx.createLinearGradient(0, 0, 0, 720);
       grad.addColorStop(0, theme.skyTop);
+      grad.addColorStop(0.55, theme.skyMid || theme.skyBottom);
       grad.addColorStop(1, theme.skyBottom);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1280, 720);
 
-      // Sunlit / bioluminescent volumetric light rays from above
+      // Surface sunlit shimmer band
+      const topGlow = ctx.createRadialGradient(640, -60, 40, 640, 80, 760);
+      topGlow.addColorStop(0, 'rgba(103, 232, 249, 0.42)');
+      topGlow.addColorStop(1, 'rgba(14, 116, 144, 0)');
+      ctx.fillStyle = topGlow;
+      ctx.fillRect(0, 0, 1280, 420);
+
+      // Diagonal cyan volumetric light rays from above
       ctx.save();
-      for (let i = 0; i < 6; i += 1) {
-        const baseX = 120 + i * 210 + Math.sin(time * 0.4 + i) * 28;
+      for (let i = 0; i < 7; i += 1) {
+        const baseX = 70 + i * 195 + Math.sin(time * 0.45 + i) * 26 - parallaxX * 0.18;
         ctx.fillStyle = victoryBoost > 0
-          ? `rgba(56, 249, 215, ${0.12 + victoryBoost * 0.14})`
+          ? `rgba(103, 232, 249, ${0.18 + victoryBoost * 0.16})`
           : theme.rayColor;
         ctx.beginPath();
-        ctx.moveTo(baseX - 35, 0);
-        ctx.lineTo(baseX + 55, 0);
-        ctx.lineTo(baseX + 165, 720);
+        ctx.moveTo(baseX - 30, 0);
+        ctx.lineTo(baseX + 58, 0);
+        ctx.lineTo(baseX + 205, 720);
         ctx.lineTo(baseX - 95, 720);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Distinct architectural silhouettes per level
-      this._renderStyleSilhouettes(ctx, theme, time, victoryBoost);
+      // Far parallax layer: sunken temple arches & distant silhouettes
+      this._renderStyleSilhouettes(ctx, theme, time, victoryBoost, parallaxX);
 
-      // Swaying background sea plants & corals
+      // Midground coral clusters, glowing sea fans & cyan rune lanterns
       const colors = theme.coralColors;
-      for (let i = 0; i < 14; i += 1) {
-        const cx = 45 + i * 94 + ((i % 3) * 12);
-        const h = 55 + ((i * 29) % 75);
-        const sway = Math.sin(time * 1.6 + i) * 9;
-        ctx.strokeStyle = colors[i % colors.length];
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.globalAlpha = 0.35 + victoryBoost * 0.35;
-        ctx.beginPath();
-        ctx.moveTo(cx, 636);
-        ctx.quadraticCurveTo(cx + sway, 636 - h * 0.5, cx + sway * 1.3, 636 - h);
-        ctx.stroke();
+      for (let i = 0; i < 12; i += 1) {
+        const cx = 42 + i * 112 - parallaxX * 0.35;
+        const h = 62 + ((i * 23) % 58);
+        const col = colors[i % colors.length];
+        this._drawCoralCluster(ctx, cx, 638, h, col, time + i * 0.8, 0.62 + victoryBoost * 0.3);
+      }
 
-        // Glowing sea flower / bulb tip
-        ctx.fillStyle = colors[(i + 1) % colors.length];
+      // Foreground corner coral framing (left & right corners like reference)
+      this._drawCoralCluster(ctx, 52 - parallaxX * 0.45, 650, 115, colors[0], time, 0.92);
+      this._drawCoralCluster(ctx, 118 - parallaxX * 0.45, 655, 82, colors[2 % colors.length], time + 1.1, 0.88);
+      this._drawCoralCluster(ctx, 1148 - parallaxX * 0.45, 650, 95, colors[1 % colors.length], time + 0.5, 0.9);
+      this._drawCoralCluster(ctx, 1226 - parallaxX * 0.45, 648, 122, colors[2 % colors.length], time + 1.8, 0.94);
+
+      ctx.restore();
+    }
+
+    _drawCoralCluster(ctx, x, baseY, height, color, phase, alpha) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha);
+      const sway = Math.sin(phase * 1.5) * 6;
+      ctx.strokeStyle = '#041938';
+      ctx.lineWidth = 2.4;
+      ctx.fillStyle = color;
+
+      for (let b = -1; b <= 1; b += 1) {
+        const bx = x + b * 14;
+        const bh = height * (b === 0 ? 1 : 0.72);
+        const tipX = bx + b * 14 + sway;
+        const tipY = baseY - bh;
         ctx.beginPath();
-        ctx.arc(cx + sway * 1.3, 636 - h, 6, 0, Math.PI * 2);
+        ctx.moveTo(bx - 6, baseY);
+        ctx.quadraticCurveTo(bx + b * 4, baseY - bh * 0.55, tipX - 5, tipY);
+        ctx.arc(tipX, tipY, 6, Math.PI, 0);
+        ctx.quadraticCurveTo(bx + b * 8 + 7, baseY - bh * 0.5, bx + 6, baseY);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    _renderStyleSilhouettes(ctx, theme, time, victoryBoost) {
+    _drawRuinArch(ctx, x, bottomY, w, h, stoneColor, glowColor, time) {
       ctx.save();
-      ctx.globalAlpha = 0.25 + victoryBoost * 0.2;
+      ctx.fillStyle = stoneColor;
+      // Left & right weathered pillars
+      ctx.fillRect(x, bottomY - h, 26, h);
+      ctx.fillRect(x + w - 26, bottomY - h, 26, h);
+      // Arch lintel
+      ctx.beginPath();
+      ctx.roundRect(x - 10, bottomY - h - 22, w + 20, 28, 6);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, bottomY - h + 8, w * 0.5 - 24, Math.PI, 0);
+      ctx.lineWidth = 20;
+      ctx.strokeStyle = stoneColor;
+      ctx.stroke();
+
+      // Glowing cyan rune core inside arch
+      const pulse = 0.55 + 0.35 * Math.sin(time * 2.2 + x * 0.01);
+      ctx.fillStyle = glowColor;
+      ctx.globalAlpha = pulse;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, bottomY - h * 0.48, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    _renderStyleSilhouettes(ctx, theme, time, victoryBoost, parallaxX = 0) {
+      ctx.save();
+      const farX = -parallaxX * 0.22;
+      const midX = -parallaxX * 0.36;
+
+      // Distant misty temple arches common to the sunken civilization
+      ctx.globalAlpha = 0.38 + victoryBoost * 0.18;
+      this._drawRuinArch(ctx, 90 + farX, 640, 190, 290, '#0a436e', 'rgba(56, 249, 215, 0.35)', time);
+      this._drawRuinArch(ctx, 890 + farX, 640, 210, 320, '#0a436e', 'rgba(56, 249, 215, 0.35)', time + 1.4);
+
+      ctx.globalAlpha = 0.5 + victoryBoost * 0.2;
       if (theme.style === 'garden') {
-        // Rounded coral arches
-        ctx.strokeStyle = '#38f9d7';
-        ctx.lineWidth = 14;
-        for (let i = 0; i < 3; i += 1) {
-          ctx.beginPath();
-          ctx.arc(260 + i * 380, 640, 150, Math.PI, 0);
-          ctx.stroke();
-        }
+        this._drawRuinArch(ctx, 290 + midX, 640, 150, 220, '#0d507d', 'rgba(103, 232, 249, 0.45)', time);
+        this._drawRuinArch(ctx, 780 + midX, 640, 150, 210, '#0d507d', 'rgba(251, 191, 36, 0.42)', time + 0.7);
       } else if (theme.style === 'walkway') {
-        // Ancient coral pillars & viaducts
-        ctx.fillStyle = '#072242';
         for (let i = 0; i < 6; i += 1) {
-          ctx.fillRect(140 + i * 210, 140, 32, 500);
-          ctx.fillStyle = '#22d3ee';
-          ctx.fillRect(148 + i * 210, 210 + Math.sin(time + i) * 6, 16, 48);
-          ctx.fillStyle = '#072242';
+          const px = 120 + i * 215 + midX;
+          ctx.fillStyle = '#0c3d66';
+          ctx.fillRect(px, 130, 34, 510);
+          ctx.fillStyle = '#38f9d7';
+          ctx.fillRect(px + 9, 210 + Math.sin(time * 2 + i) * 6, 16, 42);
         }
       } else if (theme.style === 'shelves') {
-        // Terraced layered reef cliffs
-        ctx.fillStyle = '#09345c';
+        ctx.fillStyle = '#0b4470';
         ctx.beginPath();
         ctx.moveTo(0, 640);
         ctx.lineTo(0, 340);
-        ctx.lineTo(280, 310);
-        ctx.lineTo(440, 420);
-        ctx.lineTo(840, 380);
-        ctx.lineTo(1080, 240);
-        ctx.lineTo(1280, 290);
+        ctx.lineTo(280 + midX, 300);
+        ctx.lineTo(450 + midX, 410);
+        ctx.lineTo(840 + midX, 370);
+        ctx.lineTo(1080 + midX, 230);
+        ctx.lineTo(1280, 280);
         ctx.lineTo(1280, 640);
         ctx.closePath();
         ctx.fill();
       } else if (theme.style === 'abyss') {
-        // Jagged deep-sea ruins & glowing rune monoliths
-        ctx.fillStyle = '#061129';
         for (let i = 0; i < 5; i += 1) {
-          const rx = 120 + i * 260;
+          const rx = 110 + i * 255 + midX;
+          ctx.fillStyle = '#11265c';
           ctx.beginPath();
           ctx.moveTo(rx, 640);
-          ctx.lineTo(rx + 25, 220);
-          ctx.lineTo(rx + 65, 250);
-          ctx.lineTo(rx + 85, 640);
+          ctx.lineTo(rx + 24, 210);
+          ctx.lineTo(rx + 68, 240);
+          ctx.lineTo(rx + 90, 640);
           ctx.closePath();
           ctx.fill();
           ctx.fillStyle = '#c084fc';
-          ctx.fillRect(rx + 36, 300, 8, 90);
-          ctx.fillStyle = '#061129';
+          ctx.fillRect(rx + 36, 290, 12, 95);
         }
       } else if (theme.style === 'sanctum') {
-        // Grand golden-coral ledger rings behind central sanctum
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.arc(640, 340, 175, 0, Math.PI * 2);
+        ctx.arc(640 + midX * 0.5, 340, 185, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = '#38f9d7';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(640, 340, 225, time * 0.25, time * 0.25 + Math.PI * 1.4);
+        ctx.arc(640 + midX * 0.5, 340, 235, time * 0.3, time * 0.3 + Math.PI * 1.45);
         ctx.stroke();
       }
       ctx.restore();
@@ -746,17 +806,16 @@
       for (let i = 0; i < level.hidingAreas.length; i += 1) {
         const h = level.hidingAreas[i];
         ctx.save();
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+        ctx.strokeStyle = 'rgba(56, 249, 215, 0.65)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(h.x, h.y, h.w, h.h, 12);
+        ctx.roundRect(h.x, h.y, h.w, h.h, 14);
         ctx.fill();
         ctx.stroke();
 
-        // Swaying kelp fronds
         ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 7;
         ctx.lineCap = 'round';
         for (let k = 0; k < 4; k += 1) {
           const kx = h.x + 14 + k * 16;
@@ -766,10 +825,10 @@
           ctx.quadraticCurveTo(kx + sway, h.y + h.h * 0.5, kx - sway * 0.6, h.y + 10);
           ctx.stroke();
         }
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('HIDE (SPACE)', h.x + h.w * 0.5, h.y - 5);
+        ctx.fillText('HIDE (SPACE)', h.x + h.w * 0.5, h.y - 6);
         ctx.restore();
       }
 
@@ -777,9 +836,9 @@
       for (let i = 0; i < level.currents.length; i += 1) {
         const cur = level.currents[i];
         ctx.save();
-        ctx.fillStyle = cur.active ? 'rgba(56, 249, 215, 0.2)' : 'rgba(148, 163, 184, 0.08)';
-        ctx.strokeStyle = cur.active ? '#38f9d7' : '#64748b';
-        ctx.lineWidth = 1.6;
+        ctx.fillStyle = cur.active ? 'rgba(56, 249, 215, 0.24)' : 'rgba(148, 163, 184, 0.1)';
+        ctx.strokeStyle = cur.active ? '#67e8f9' : '#64748b';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(cur.x, cur.y, cur.w, cur.h, 14);
         ctx.fill();
@@ -787,26 +846,26 @@
 
         if (cur.active) {
           const dir = cur.vx >= 0 ? 1 : -1;
-          ctx.strokeStyle = '#a5f3fc';
-          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = '#e0f7ff';
+          ctx.lineWidth = 2.6;
           for (let s = 0; s < 3; s += 1) {
-            const offset = ((time * 85 * dir + s * 34) % cur.w + cur.w) % cur.w;
+            const offset = ((time * 90 * dir + s * 34) % cur.w + cur.w) % cur.w;
             const sy = cur.y + 18 + s * 22;
             ctx.beginPath();
             ctx.moveTo(cur.x + offset, sy);
-            ctx.lineTo(cur.x + offset + 18 * dir, sy);
+            ctx.lineTo(cur.x + offset + 20 * dir, sy);
             ctx.stroke();
           }
         }
         ctx.restore();
       }
 
-      // Coral Ladders
+      // Golden Coral Ladders
       for (let i = 0; i < level.ladders.length; i += 1) {
         const ld = level.ladders[i];
         ctx.save();
-        ctx.strokeStyle = '#38f9d7';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#041938';
+        ctx.lineWidth = 7;
         ctx.beginPath();
         ctx.moveTo(ld.x + 8, ld.y);
         ctx.lineTo(ld.x + 8, ld.y + ld.h);
@@ -814,8 +873,12 @@
         ctx.lineTo(ld.x + ld.w - 8, ld.y + ld.h);
         ctx.stroke();
 
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#38f9d7';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.6;
         for (let ry = ld.y + 18; ry < ld.y + ld.h - 8; ry += 22) {
           ctx.beginPath();
           ctx.moveTo(ld.x + 8, ry);
@@ -825,31 +888,76 @@
         ctx.restore();
       }
 
-      // Platforms & Reef Shelves
+      // Carved Ancient Stone Reef Platforms & Glowing Runes
       for (let i = 0; i < level.platforms.length; i += 1) {
         const p = level.platforms[i];
         ctx.save();
-        ctx.fillStyle = theme.stoneFill;
-        ctx.strokeStyle = p.oneWay ? '#67e8f9' : theme.stoneBorder;
-        ctx.lineWidth = 2.2;
+        const stoneGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+        stoneGrad.addColorStop(0, theme.stoneHighlight || '#38bdf8');
+        stoneGrad.addColorStop(0.28, theme.stoneFill);
+        stoneGrad.addColorStop(1, '#082040');
+        ctx.fillStyle = stoneGrad;
+        ctx.strokeStyle = p.oneWay ? '#67e8f9' : '#061a36';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.roundRect(p.x, p.y, p.w, p.h, p.y >= 630 ? 0 : 8);
+        ctx.roundRect(p.x, p.y, p.w, p.h, p.y >= 630 ? 0 : 9);
         ctx.fill();
         ctx.stroke();
 
-        // Bioluminescent moss rim
-        ctx.fillStyle = p.oneWay ? 'rgba(103, 232, 249, 0.35)' : 'rgba(56, 249, 215, 0.25)';
-        ctx.fillRect(p.x + 2, p.y, p.w - 4, 4);
+        // Carved stone block seams & glowing teal moss highlights
+        ctx.strokeStyle = 'rgba(6, 22, 46, 0.55)';
+        ctx.lineWidth = 1.6;
+        for (let bx = p.x + 56; bx < p.x + p.w - 20; bx += 68) {
+          ctx.beginPath();
+          ctx.moveTo(bx, p.y + 4);
+          ctx.lineTo(bx, p.y + p.h - 3);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = p.oneWay ? 'rgba(103, 232, 249, 0.55)' : 'rgba(56, 249, 215, 0.4)';
+        ctx.fillRect(p.x + 3, p.y + 1, p.w - 6, 4);
         ctx.restore();
       }
+
+      // Glowing Cyan Altar Rune Medallions beneath Abacus Nodes & Floor
+      for (let i = 0; i < level.abacusNodes.length; i += 1) {
+        const n = level.abacusNodes[i];
+        const rx = n.x + n.w * 0.5;
+        const ry = n.y + n.h + 14;
+        if (ry < 706) {
+          ctx.save();
+          const pulse = 0.55 + 0.35 * Math.sin(time * 2.5 + i);
+          const runeGlow = ctx.createRadialGradient(rx, ry, 2, rx, ry, 34);
+          runeGlow.addColorStop(0, `rgba(56, 249, 215, ${0.8 * pulse})`);
+          runeGlow.addColorStop(1, 'rgba(56, 249, 215, 0)');
+          ctx.fillStyle = runeGlow;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#a5f3fc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Decorative Starfish & Brain Coral accents along ocean floor
+      this._drawStarfish(ctx, 435, 682, 14, '#f97316');
+      this._drawStarfish(ctx, 845, 688, 11, '#fb7185');
 
       // Noisy Resonant Shell Floor Zones (Levels 4-5)
       for (let i = 0; i < level.noisyZones.length; i += 1) {
         const z = level.noisyZones[i];
         ctx.save();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.6;
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.52)';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.roundRect(z.x, z.y, z.w, z.h, 5);
         ctx.fill();
@@ -857,9 +965,29 @@
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('RESONANT SHELLS (CROUCH)', z.x + z.w * 0.5, z.y - 5);
+        ctx.fillText('RESONANT SHELLS (CROUCH)', z.x + z.w * 0.5, z.y - 6);
         ctx.restore();
       }
+    }
+
+    _drawStarfish(ctx, cx, cy, r, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i += 1) {
+        const ang = (Math.PI / 5) * i - Math.PI / 2;
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     renderThumbnail(canvas, levelId) {
