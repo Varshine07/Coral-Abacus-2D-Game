@@ -195,3 +195,35 @@ test('TideBarrier cycles through phases and never traps player permanently', () 
   const stillOverlapping = player.x < box.x + box.w && player.x + player.w > box.x;
   assert.equal(stillOverlapping, false, 'Player should be pushed safely outside closed barrier');
 });
+
+test('AbacusNode RESET and CLOSE panel buttons and AudioManager volume clamping work reliably', () => {
+  const { AudioManager } = require('../js/audioManager');
+  const storage = createMockStorage();
+  const save = new SaveManager(storage);
+  const audio = new AudioManager(save);
+
+  audio.setMusicVolume(1.8);
+  audio.setSfxVolume(-0.4);
+  assert.equal(audio.musicVolume, 1);
+  assert.equal(audio.sfxVolume, 0);
+  assert.equal(audio.toggleMute(), true);
+  assert.equal(save.data.settings.muted, true);
+
+  const node = new AbacusNode({
+    id: 'btn_test',
+    x: 200,
+    y: 500,
+    columns: [{ label: 'SUM', target: 5, rails: [[2], [3]] }]
+  });
+  node.setBeadActive(0, 0, 0, true);
+  node.setBeadActive(0, 1, 0, true);
+  assert.equal(node.solved, true);
+
+  const layout = node.computePanelLayout();
+  assert.equal(node.isPointInRect(layout.closeBtn.x + 5, layout.closeBtn.y + 5, layout.closeBtn), true);
+  assert.equal(node.isPointInRect(layout.resetBtn.x + 5, layout.resetBtn.y + 5, layout.resetBtn), true);
+
+  node.resetAllBeads();
+  assert.equal(node.columns[0].currentSum, 0);
+  assert.equal(node.solved, false);
+});
