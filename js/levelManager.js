@@ -57,7 +57,7 @@
           x: 240,
           y: 562,
           columns: [
-            { label: 'FLOW', target: 5, rails: [[1, 2], [3]] },
+            { label: 'FLOW', target: 5, rails: [[2], [3], [1]] },
             { label: 'TIDE', target: 6, rails: [[2, 2], [4]] }
           ]
         },
@@ -67,8 +67,8 @@
           x: 960,
           y: 406,
           columns: [
-            { label: 'CORAL', target: 7, rails: [[1, 3], [2, 4]] },
-            { label: 'LIGHT', target: 9, rails: [[2, 3], [4]] }
+            { label: 'CORAL', target: 7, rails: [[1, 1], [3], [4]] },
+            { label: 'LIGHT', target: 9, rails: [[2], [3], [4]] }
           ]
         }
       ]
@@ -145,9 +145,9 @@
           x: 110,
           y: 386,
           columns: [
-            { label: 'SURGE', target: 6, rails: [[2, 3], [4]] },
-            { label: 'EDDY', target: 9, rails: [[1, 4], [5]] },
-            { label: 'CREST', target: 8, rails: [[2, 3], [1, 5]] }
+            { label: 'SURGE', target: 6, rails: [[2], [3], [4]] },
+            { label: 'EDDY', target: 9, rails: [[1], [4], [5]] },
+            { label: 'CREST', target: 8, rails: [[3], [2], [5]] }
           ]
         },
         {
@@ -156,9 +156,9 @@
           x: 1100,
           y: 386,
           columns: [
-            { label: 'DRIFT', target: 5, rails: [[3, 4], [2]] },
-            { label: 'DEPTH', target: 10, rails: [[2, 5], [3, 4]] },
-            { label: 'CHIME', target: 7, rails: [[1, 3], [6]] }
+            { label: 'DRIFT', target: 5, rails: [[3], [4], [2]] },
+            { label: 'DEPTH', target: 10, rails: [[2, 2], [5], [3]] },
+            { label: 'CHIME', target: 7, rails: [[1], [3], [6]] }
           ]
         }
       ]
@@ -240,9 +240,9 @@
           x: 150,
           y: 562,
           columns: [
-            { label: 'NORTH', target: 9, rails: [[2, 4], [5]] },
-            { label: 'EAST', target: 8, rails: [[3, 3], [4, 2]] },
-            { label: 'STREAM', target: 7, rails: [[1, 5], [6]] }
+            { label: 'NORTH', target: 9, rails: [[2], [4], [5]] },
+            { label: 'EAST', target: 8, rails: [[3, 3], [2], [4]] },
+            { label: 'STREAM', target: 7, rails: [[1], [5], [6]] }
           ]
         },
         {
@@ -251,9 +251,9 @@
           x: 610,
           y: 376,
           columns: [
-            { label: 'SHELF', target: 9, rails: [[3, 5], [4]] },
-            { label: 'FLUX', target: 11, rails: [[2, 6], [1, 3]] },
-            { label: 'GATE', target: 7, rails: [[4, 5], [2]] }
+            { label: 'SHELF', target: 9, rails: [[3], [5], [4]] },
+            { label: 'FLUX', target: 11, rails: [[2], [6], [3, 3]] },
+            { label: 'GATE', target: 7, rails: [[4], [5], [2]] }
           ]
         },
         {
@@ -263,9 +263,9 @@
           y: 216,
           requiresSolvedIds: ['l3_n1', 'l3_n2'],
           columns: [
-            { label: 'ATOLL', target: 12, rails: [[2, 5], [4, 3]] },
-            { label: 'TIDE', target: 10, rails: [[3, 6], [4]] },
-            { label: 'CROWN', target: 13, rails: [[1, 4], [5, 7]] }
+            { label: 'ATOLL', target: 12, rails: [[2], [5], [4], [3]] },
+            { label: 'TIDE', target: 10, rails: [[3], [6], [4]] },
+            { label: 'CROWN', target: 13, rails: [[1], [5], [7], [4]] }
           ]
         }
       ]
@@ -359,9 +359,9 @@
           y: 562,
           noisyMechanism: true,
           columns: [
-            { label: 'SILENCE', target: 6, rails: [[4, 5], [-2, 3]], resonantRails: [0] },
-            { label: 'ECHO', target: 8, rails: [[6, 3], [-3, 2]] },
-            { label: 'PULSE', target: 7, rails: [[5, 4], [-2]] }
+            { label: 'SILENCE', target: 6, rails: [[4], [5], [3], [-2]], resonantRails: [0] },
+            { label: 'ECHO', target: 8, rails: [[6], [3], [2], [-3]] },
+            { label: 'PULSE', target: 7, rails: [[5], [4], [-2]] }
           ]
         },
         {
@@ -370,9 +370,9 @@
           x: 200,
           y: 236,
           columns: [
-            { label: 'TRENCH', target: 8, rails: [[7, 2], [-3, 4]] },
-            { label: 'RIFT', target: 10, rails: [[5, 6], [-2, 1]] },
-            { label: 'GLOW', target: 7, rails: [[3, 8], [-4]], resonantRails: [1] }
+            { label: 'TRENCH', target: 8, rails: [[7], [2], [4], [-3]] },
+            { label: 'RIFT', target: 10, rails: [[5], [6], [1], [-2]] },
+            { label: 'GLOW', target: 7, rails: [[3], [8], [-4]], resonantRails: [1] }
           ]
         },
         {
@@ -381,9 +381,9 @@
           x: 980,
           y: 236,
           columns: [
-            { label: 'SHADOW', target: 10, rails: [[4, 7], [-3, 2]] },
-            { label: 'SONAR', target: 9, rails: [[6, 5], [-2]] },
-            { label: 'ABYSS', target: 12, rails: [[8, 3], [-4, 5]], resonantRails: [0] }
+            { label: 'SHADOW', target: 10, rails: [[4], [7], [2], [-3]] },
+            { label: 'SONAR', target: 9, rails: [[6], [5], [-2]] },
+            { label: 'ABYSS', target: 12, rails: [[8], [3], [5], [-4]], resonantRails: [0] }
           ]
         },
         {
@@ -393,9 +393,9 @@
           y: 562,
           noisyMechanism: true,
           columns: [
-            { label: 'CHORD', target: 12, rails: [[5, 6], [-3, 4]] },
-            { label: 'DEEP', target: 9, rails: [[7, 4], [-2, 3]] },
-            { label: 'SEAL', target: 10, rails: [[9, 2], [-5, 4]] }
+            { label: 'CHORD', target: 12, rails: [[5], [6], [4], [-3]] },
+            { label: 'DEEP', target: 9, rails: [[7], [4], [3], [-2]] },
+            { label: 'SEAL', target: 10, rails: [[9], [2], [4], [-5]] }
           ]
         }
       ]
@@ -502,9 +502,9 @@
           x: 110,
           y: 562,
           columns: [
-            { label: 'VORTEX', target: 9, rails: [[4, 6], [-2, 3]] },
-            { label: 'KELP', target: 9, rails: [[5, 7], [-3]] },
-            { label: 'SHELL', target: 7, rails: [[3, 8], [-4, 2]] }
+            { label: 'VORTEX', target: 9, rails: [[4], [6], [3], [-2]] },
+            { label: 'KELP', target: 9, rails: [[5], [7], [-3]] },
+            { label: 'SHELL', target: 7, rails: [[3], [8], [2], [-4]] }
           ]
         },
         {
@@ -513,9 +513,9 @@
           x: 130,
           y: 226,
           columns: [
-            { label: 'CREST', target: 13, rails: [[6, 5], [-2, 4]] },
-            { label: 'PEARL', target: 10, rails: [[8, 3], [-3, 2]] },
-            { label: 'VENT', target: 6, rails: [[7, 4], [-5]] }
+            { label: 'CREST', target: 13, rails: [[6], [5], [4], [-2]] },
+            { label: 'PEARL', target: 10, rails: [[8], [3], [2], [-3]] },
+            { label: 'VENT', target: 6, rails: [[7], [4], [-5]] }
           ]
         },
         {
@@ -524,9 +524,9 @@
           x: 1080,
           y: 226,
           columns: [
-            { label: 'RAY', target: 12, rails: [[5, 9], [-4, 2]] },
-            { label: 'REEF', target: 10, rails: [[7, 6], [-3]] },
-            { label: 'GOLD', target: 15, rails: [[4, 8], [-2, 5]] }
+            { label: 'RAY', target: 12, rails: [[5], [9], [2], [-4]] },
+            { label: 'REEF', target: 10, rails: [[7], [6], [-3]] },
+            { label: 'GOLD', target: 15, rails: [[4], [8], [5], [-2]] }
           ]
         },
         {
@@ -535,9 +535,9 @@
           x: 1100,
           y: 562,
           columns: [
-            { label: 'DEEP', target: 12, rails: [[6, 7], [-3, 2]] },
-            { label: 'ECHO', target: 11, rails: [[9, 4], [-5, 3]] },
-            { label: 'TIDE', target: 9, rails: [[5, 8], [-4]] }
+            { label: 'DEEP', target: 12, rails: [[6], [7], [2], [-3]] },
+            { label: 'ECHO', target: 11, rails: [[9], [4], [3], [-5]] },
+            { label: 'TIDE', target: 9, rails: [[5], [8], [-4]] }
           ]
         },
         {
@@ -548,10 +548,10 @@
           requiresSolvedIds: ['l5_n1', 'l5_n2', 'l5_n3', 'l5_n4'],
           noisyMechanism: true,
           columns: [
-            { label: 'NORTH', target: 13, rails: [[4, 7], [-3, 5]] },
-            { label: 'SOUTH', target: 12, rails: [[6, 8], [-4, 2]] },
-            { label: 'EAST', target: 15, rails: [[5, 9], [-2, 3]], resonantRails: [0] },
-            { label: 'WEST', target: 12, rails: [[7, 6], [-5, 4]] }
+            { label: 'NORTH', target: 13, rails: [[4], [7], [5], [-3]] },
+            { label: 'SOUTH', target: 12, rails: [[6], [8], [2], [-4]] },
+            { label: 'EAST', target: 15, rails: [[5], [9], [3], [-2]], resonantRails: [0] },
+            { label: 'WEST', target: 12, rails: [[7], [6], [4], [-5]] }
           ]
         }
       ]

@@ -2,34 +2,41 @@
   'use strict';
 
   /**
-   * Exact subset-sum solver for a single abacus column.
-   * Returns a valid combination of bead indices per rail if solvable, else null.
+   * Exact physical rail-respecting solver for a single abacus column.
+   * On a non-crossing horizontal rail of k beads, activating m beads means
+   * activating the rightmost m beads (indices k-m .. k-1).
+   * Returns an array of { r, b, value } if solvable, else null.
    */
   function findColumnSolution(column) {
-    const flatBeads = [];
+    const railOptions = [];
     for (let r = 0; r < column.rails.length; r += 1) {
-      const rail = column.rails[r];
-      for (let b = 0; b < rail.beads.length; b += 1) {
-        flatBeads.push({ r, b, value: rail.beads[b].value });
+      const beads = column.rails[r].beads;
+      const opts = [];
+      for (let countActive = 0; countActive <= beads.length; countActive += 1) {
+        let sum = 0;
+        const picked = [];
+        for (let b = beads.length - countActive; b < beads.length; b += 1) {
+          sum += beads[b].value;
+          picked.push({ r, b, value: beads[b].value });
+        }
+        opts.push({ sum, picked });
       }
+      railOptions.push(opts);
     }
 
-    const total = flatBeads.length;
-    const limit = 1 << total;
-    for (let mask = 0; mask < limit; mask += 1) {
-      let sum = 0;
-      for (let i = 0; i < total; i += 1) {
-        if (mask & (1 << i)) sum += flatBeads[i].value;
+    function search(railIdx, accSum, accPicked) {
+      if (railIdx === railOptions.length) {
+        return accSum === column.target ? accPicked : null;
       }
-      if (sum === column.target) {
-        const chosen = [];
-        for (let i = 0; i < total; i += 1) {
-          if (mask & (1 << i)) chosen.push(flatBeads[i]);
-        }
-        return chosen;
+      const opts = railOptions[railIdx];
+      for (let i = 0; i < opts.length; i += 1) {
+        const res = search(railIdx + 1, accSum + opts[i].sum, accPicked.concat(opts[i].picked));
+        if (res) return res;
       }
+      return null;
     }
-    return null;
+
+    return search(0, 0, []);
   }
 
   function isAbacusSolvable(abacusNode) {
