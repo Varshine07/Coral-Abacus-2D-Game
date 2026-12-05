@@ -1,0 +1,12 @@
+{
+  "name": "coral-abacus",
+  "version": "1.0.0",
+  "description": "Coral Abacus – The Mystery of the Bioluminescent Reef (2D HTML5 Canvas Action-Puzzle Game)",
+  "scripts": {
+    "test": "node --test tests/game.test.js tests/gameplay_sim.test.js tests/e2e_browser.test.js",
+    "test:unit": "node --test tests/game.test.js tests/gameplay_sim.test.js",
+    "test:e2e": "node --test tests/e2e_browser.test.js"
+  },
+  "keywords": ["html5", "canvas", "game", "puzzle", "abacus", "stealth"],
+  "license": "MIT"
+}
