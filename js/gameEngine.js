@@ -403,6 +403,9 @@
         this.currentLevel.barriers[i].render(ctx);
       }
 
+      // Linked Resonance Energy Beams between prerequisite and master nodes (Levels 3 & 5)
+      this._renderLinkedCurrentBeams(ctx);
+
       // Abacus world shrines
       const solvedIds = this.puzzleManager.getSolvedIds();
       for (let i = 0; i < this.currentLevel.abacusNodes.length; i += 1) {
@@ -425,6 +428,39 @@
       if (st === GAME_STATES.INTERACTING && this.activeAbacus) {
         this.activeAbacus.renderInteractivePanel(ctx);
       }
+    }
+
+    _renderLinkedCurrentBeams(ctx) {
+      const nodes = this.currentLevel.abacusNodes;
+      const byId = new Map();
+      for (let i = 0; i < nodes.length; i += 1) {
+        byId.set(nodes[i].id, nodes[i]);
+      }
+
+      ctx.save();
+      for (let i = 0; i < nodes.length; i += 1) {
+        const target = nodes[i];
+        if (!target.requiresSolvedIds || !target.requiresSolvedIds.length) continue;
+        const tx = target.x + target.w * 0.5;
+        const ty = target.y + target.h * 0.5;
+        for (let k = 0; k < target.requiresSolvedIds.length; k += 1) {
+          const src = byId.get(target.requiresSolvedIds[k]);
+          if (!src) continue;
+          const sx = src.x + src.w * 0.5;
+          const sy = src.y + src.h * 0.5;
+
+          ctx.strokeStyle = src.solved
+            ? (this.currentLevel.restoredGlow > 0 ? '#fde047' : 'rgba(56, 249, 215, 0.55)')
+            : 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = src.solved ? (3 + this.currentLevel.restoredGlow * 3) : 1.5;
+          ctx.setLineDash(src.solved ? [] : [6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + tx) * 0.5, Math.min(sy, ty) - 42, tx, ty);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     }
 
     _renderIntroScene(ctx) {
