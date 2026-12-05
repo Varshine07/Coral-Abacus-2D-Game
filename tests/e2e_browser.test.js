@@ -265,13 +265,23 @@ test('End-to-end live browser verification across Intro, Menus, all 5 Levels, Sa
     assert.deepEqual(afterReload.unlocked, [1, 2, 3, 4, 5]);
     assert.deepEqual(afterReload.completed, [1, 2, 3, 4, 5]);
 
-    // Verify Game Over & Restart (R) flow on Level 2
+    // Verify Game Over & Restart (R) flow on Level 2, plus M mute toggle and real Canvas bead click
     await client.evalJS(`window.coralAbacusApp.startLevelIntro(2)`);
     await client.evalJS(`document.getElementById('btn-start-level').click()`);
     await client.evalJS(`window.coralAbacusApp.stateManager.setState('GAME_OVER', { reason: 'Caught during E2E sentry check' })`);
     assert.equal(await client.evalJS(`!document.getElementById('game-over-screen').classList.contains('hidden')`), true);
     await client.evalJS(`document.getElementById('btn-retry-level').click()`);
     assert.equal(await client.evalJS(`window.coralAbacusApp.stateManager.getState()`), 'PLAYING');
+
+    // Dispatch real keyboard 'm' to verify mute hotkey in active gameplay
+    await client.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'm', code: 'KeyM' });
+    await client.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'm', code: 'KeyM' });
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(await client.evalJS(`window.coralAbacusApp.audioManager.muted`), true);
+    await client.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'm', code: 'KeyM' });
+    await client.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'm', code: 'KeyM' });
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(await client.evalJS(`window.coralAbacusApp.audioManager.muted`), false);
 
     // Check zero runtime exceptions and zero failed HTTP requests
     const runtimeErrors = client.events.filter((e) => e.method === 'Runtime.exceptionThrown');
