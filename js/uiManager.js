@@ -27,10 +27,11 @@
         'slider-music-vol', 'slider-sfx-vol', 'btn-reset-save',
         'credits-screen', 'btn-close-credits',
         'gameplay-hud', 'hud-level-badge', 'hud-level-name', 'hud-ledger-progress',
-        'hud-sums-container', 'hud-timer-box', 'hud-timer-value',
-        'hud-noise-val', 'hud-noise-fill', 'hud-sentry-status', 'hud-barrier-status',
+        'hud-target-sums', 'hud-current-sums', 'hud-timer-box', 'hud-timer-value',
+        'hud-noise-val', 'hud-noise-fill', 'hud-sentry-badge', 'hud-sentry-status',
+        'hud-barrier-status', 'hud-objective-sub',
         'btn-hud-mute', 'btn-hud-restart', 'btn-hud-pause',
-        'hud-tutorial-banner', 'hud-interaction-prompt',
+        'hud-tutorial-banner', 'hud-tutorial-text', 'hud-interaction-prompt',
         'level-intro-screen', 'intro-level-num', 'intro-level-title',
         'intro-level-desc', 'intro-level-meta', 'btn-start-level',
         'pause-screen', 'btn-resume', 'btn-pause-restart', 'btn-pause-howto', 'btn-pause-menu',
@@ -333,10 +334,16 @@
     updateHUD(level, player, puzzleManager, activeNode, nearbyNode, isInteracting) {
       if (!level) return;
 
-      this._els['hud-level-badge'].textContent = `LEVEL ${level.id}`;
+      this._els['hud-level-badge'].textContent = `Level ${level.id}/5`;
       this._els['hud-level-name'].textContent = level.name;
       const solvedCount = puzzleManager.getSolvedCount();
       this._els['hud-ledger-progress'].textContent = `Ledger Nodes: ${solvedCount} / ${level.abacusNodes.length}`;
+
+      if (this._els['hud-objective-sub']) {
+        this._els['hud-objective-sub'].textContent = typeof level.remainingTime === 'number'
+          ? 'Complete the ledger before it locks!'
+          : 'Balance every node to restore the reef!';
+      }
 
       // Countdown timer when applicable (Level 5)
       if (typeof level.remainingTime === 'number') {
@@ -349,16 +356,21 @@
         this._els['hud-timer-box'].classList.add('hidden');
       }
 
-      // Column sum chips (focus node if active/near, else compact summary)
+      // Separate Target Sums & Current Sums pills (Reference Layout)
       const focusNode = activeNode || nearbyNode || level.abacusNodes.find((n) => !n.solved) || level.abacusNodes[0];
-      const sumsEl = this._els['hud-sums-container'];
-      if (sumsEl && focusNode) {
-        let html = '';
+      const targetsEl = this._els['hud-target-sums'];
+      const currentsEl = this._els['hud-current-sums'];
+      if (targetsEl && currentsEl && focusNode) {
+        const targetParts = [];
+        const currentParts = [];
         for (let c = 0; c < focusNode.columns.length; c += 1) {
           const col = focusNode.columns[c];
-          html += `<span class="hud-sum-chip${col.solved ? ' solved' : ''}">${col.label}: ${col.currentSum}/${col.target}</span>`;
+          targetParts.push(`<span class="hud-sum-num">${col.target}</span>`);
+          const cls = col.solved ? ' solved' : (col.currentSum > col.target ? ' over' : '');
+          currentParts.push(`<span class="hud-sum-num${cls}">${col.currentSum}</span>`);
         }
-        sumsEl.innerHTML = html;
+        targetsEl.innerHTML = targetParts.join('<span class="hud-sum-sep">|</span>');
+        currentsEl.innerHTML = currentParts.join('<span class="hud-sum-sep">|</span>');
       }
 
       // Noise meter
@@ -366,8 +378,9 @@
       this._els['hud-noise-val'].textContent = `${noisePct}%`;
       this._els['hud-noise-fill'].style.width = `${noisePct}%`;
 
-      // Sentry aggregate status
+      // Right-Side Sentry Warning Panel + Tide Barrier Status
       const sentryDot = this._els['hud-sentry-status'];
+      const sentryBadge = this._els['hud-sentry-badge'];
       let maxSentry = 'CALM';
       for (let i = 0; i < level.sentries.length; i += 1) {
         const st = level.sentries[i].state;
@@ -379,12 +392,23 @@
           maxSentry = 'SUSPICIOUS';
         }
       }
-      sentryDot.textContent = level.sentries.length ? maxSentry : 'NONE';
-      sentryDot.className = 'hud-status-dot ' + (
-        maxSentry === 'ALERT' ? 'status-alert' : maxSentry === 'SUSPICIOUS' ? 'status-suspicious' : 'status-calm'
-      );
+      if (!level.sentries.length) {
+        sentryDot.textContent = 'No Sentries Active';
+      } else if (maxSentry === 'ALERT') {
+        sentryDot.textContent = 'Sentry Alert!';
+      } else if (maxSentry === 'SUSPICIOUS') {
+        sentryDot.textContent = 'Investigating...';
+      } else {
+        sentryDot.textContent = 'Sentry Patrolling...';
+      }
+      if (sentryBadge) {
+        sentryBadge.textContent = maxSentry === 'SUSPICIOUS' ? '?' : '!';
+        sentryBadge.className = 'sentry-alert-icon ' + (
+          maxSentry === 'ALERT' ? 'status-alert' : maxSentry === 'SUSPICIOUS' ? 'status-suspicious' : 'status-calm'
+        );
+      }
 
-      // Tide barrier aggregate status
+      // Tide barrier status sub-line
       const barrierDot = this._els['hud-barrier-status'];
       let bStatus = 'OPEN';
       for (let i = 0; i < level.barriers.length; i += 1) {
@@ -395,16 +419,17 @@
         }
         if (ph === 'WARNING') bStatus = 'WARNING';
       }
-      barrierDot.textContent = level.barriers.length ? bStatus : 'CLEAR';
-      barrierDot.className = 'hud-status-dot ' + (
-        bStatus === 'CLOSED' ? 'status-closed' : bStatus === 'WARNING' ? 'status-warning' : 'status-open'
-      );
+      barrierDot.textContent = level.barriers.length ? `Tide Gate: ${bStatus}` : 'Tide Gate: Clear';
 
-      // Tutorial banner
+      // Top-center seashell tutorial pill
       const tutEl = this._els['hud-tutorial-banner'];
+      const tutText = this._els['hud-tutorial-text'];
       if (level.tutorialSteps && level.tutorialSteps.length && !isInteracting) {
         const stepIdx = Math.min(level.tutorialSteps.length - 1, solvedCount);
-        tutEl.textContent = level.tutorialSteps[stepIdx];
+        if (tutText) tutText.textContent = level.tutorialSteps[stepIdx];
+        tutEl.classList.remove('hidden');
+      } else if (isInteracting) {
+        if (tutText) tutText.textContent = 'Slide the beads to balance the columns!';
         tutEl.classList.remove('hidden');
       } else {
         tutEl.classList.add('hidden');

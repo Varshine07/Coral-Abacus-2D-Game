@@ -237,21 +237,21 @@
         ctx.stroke();
       }
 
-      // Vision cone (hidden when resting)
+      // Red / Amber Scanning Light Cone (hidden when resting)
       if (this.state !== SENTRY_STATES.RESTING) {
         const coneColor = this.state === SENTRY_STATES.ALERT
-          ? 'rgba(251, 113, 133, 0.24)'
+          ? 'rgba(239, 68, 68, 0.42)'
           : (this.state === SENTRY_STATES.SUSPICIOUS || this.state === SENTRY_STATES.INVESTIGATING)
-            ? 'rgba(251, 191, 36, 0.2)'
-            : 'rgba(56, 249, 215, 0.12)';
+            ? 'rgba(251, 191, 36, 0.32)'
+            : 'rgba(239, 68, 68, 0.24)';
         const coneGrad = ctx.createLinearGradient(cx, cy, cx + this.facing * this.visionRange, cy);
         coneGrad.addColorStop(0, coneColor);
-        coneGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        coneGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
         ctx.fillStyle = coneGrad;
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + this.facing * this.visionRange, cy - 52);
-        ctx.lineTo(cx + this.facing * this.visionRange, cy + 52);
+        ctx.moveTo(cx + this.facing * 12, cy - 2);
+        ctx.lineTo(cx + this.facing * this.visionRange, cy - 58);
+        ctx.lineTo(cx + this.facing * this.visionRange, cy + 54);
         ctx.closePath();
         ctx.fill();
       }
@@ -259,60 +259,112 @@
       ctx.translate(cx, cy);
       ctx.scale(this.facing, 1);
 
-      // Nautilus armored shell body
-      const shellGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 24);
-      if (this.state === SENTRY_STATES.ALERT) {
-        shellGrad.addColorStop(0, '#fda4af');
-        shellGrad.addColorStop(1, '#9f1239');
-      } else if (this.state === SENTRY_STATES.RESTING) {
-        shellGrad.addColorStop(0, '#6ee7b7');
-        shellGrad.addColorStop(1, '#065f46');
-      } else {
-        shellGrad.addColorStop(0, '#a78bfa');
-        shellGrad.addColorStop(1, '#312e81');
-      }
+      const tailWag = Math.sin(this.bobTime * 2.8) * 5;
 
-      ctx.fillStyle = shellGrad;
-      ctx.strokeStyle = '#e0e7ff';
+      // Forked Metallic Robotic Tail Fin
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 18, 0, 0, Math.PI * 2);
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(-32, -14 + tailWag * 0.6);
+      ctx.lineTo(-26, 0);
+      ctx.lineTo(-32, 14 + tailWag * 0.6);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Shell spiral accent
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-      ctx.lineWidth = 1.6;
+      // Metallic Dorsal Crest Fin
+      ctx.fillStyle = '#475569';
       ctx.beginPath();
-      ctx.arc(-4, 0, 9, 0, Math.PI * 1.5);
+      ctx.moveTo(-8, -14);
+      ctx.lineTo(-14, -25);
+      ctx.lineTo(4, -15);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
 
-      // Acoustic ear-fins
-      ctx.fillStyle = '#38bdf8';
+      // Charcoal-Steel Robotic Fish Hull
+      const hullGrad = ctx.createRadialGradient(-4, -5, 3, 0, 0, 26);
+      if (this.state === SENTRY_STATES.ALERT) {
+        hullGrad.addColorStop(0, '#94a3b8');
+        hullGrad.addColorStop(0.55, '#475569');
+        hullGrad.addColorStop(1, '#7f1d1d');
+      } else if (this.state === SENTRY_STATES.RESTING) {
+        hullGrad.addColorStop(0, '#a7f3d0');
+        hullGrad.addColorStop(1, '#065f46');
+      } else {
+        hullGrad.addColorStop(0, '#94a3b8');
+        hullGrad.addColorStop(0.55, '#334155');
+        hullGrad.addColorStop(1, '#0f172a');
+      }
+
+      ctx.fillStyle = hullGrad;
+      ctx.strokeStyle = '#020617';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-14, -12);
-      ctx.lineTo(-24, -20);
-      ctx.lineTo(-8, -17);
+      ctx.ellipse(0, 0, 22, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Armor Seam Line & Specular Rim
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(1, 0, 14, -1.1, 1.1);
+      ctx.stroke();
+
+      // Glowing Cyan / Red Side Gill Stripes
+      const gillColor = this.state === SENTRY_STATES.ALERT ? '#fb7185' : '#38bdf8';
+      ctx.fillStyle = gillColor;
+      ctx.fillRect(-10, -4, 3, 8);
+      ctx.fillRect(-5, -3, 3, 6);
+
+      // Animated Pectoral Fin
+      ctx.save();
+      ctx.translate(-2, 7);
+      ctx.rotate(Math.sin(this.bobTime * 3) * 0.25);
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-10, 10);
+      ctx.lineTo(4, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Mechanical Jaw / Teeth Notch
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(14, 5);
+      ctx.lineTo(22, 2);
+      ctx.lineTo(20, 8);
       ctx.closePath();
       ctx.fill();
 
-      // Glowing Eye Lens
-      const eyeColor = this.state === SENTRY_STATES.ALERT
-        ? '#fb7185'
+      // Glowing Red Mechanical Eye
+      const eyeOuter = this.state === SENTRY_STATES.RESTING
+        ? '#34d399'
         : (this.state === SENTRY_STATES.SUSPICIOUS || this.state === SENTRY_STATES.INVESTIGATING)
           ? '#fbbf24'
-          : this.state === SENTRY_STATES.RESTING
-            ? '#34d399'
-            : '#38f9d7';
+          : '#ef4444';
 
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#020617';
       ctx.beginPath();
-      ctx.arc(13, -2, 7.5, 0, Math.PI * 2);
+      ctx.arc(11, -3, 7.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = eyeColor;
+      ctx.fillStyle = eyeOuter;
       ctx.beginPath();
-      ctx.arc(14.5, -2, 4.4, 0, Math.PI * 2);
+      ctx.arc(12, -3, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(13, -3.5, 2.0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();

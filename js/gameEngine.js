@@ -407,9 +407,10 @@
         return;
       }
 
-      // World Render
-      this.levelManager.renderBackground(ctx, this.currentLevel, this.globalTime, this.currentLevel.restoredGlow);
-      this.animationManager.renderAmbient(ctx, 1 + this.currentLevel.restoredGlow);
+      // World Render with subtle camera parallax
+      const parallaxX = ((this.player.x + this.player.w * 0.5) - 640) * 0.14;
+      this.levelManager.renderBackground(ctx, this.currentLevel, this.globalTime, this.currentLevel.restoredGlow, parallaxX);
+      this.animationManager.renderAmbient(ctx, 1 + this.currentLevel.restoredGlow, parallaxX);
       this.levelManager.renderGeometry(ctx, this.currentLevel, this.globalTime);
 
       // Barriers
@@ -480,61 +481,65 @@
     _renderIntroScene(ctx) {
       const t = this.introTime;
       const panX = Math.sin(t * 0.25) * 45;
-      const flicker = t > 3.8 && t < 11.4 ? (0.45 + 0.55 * Math.abs(Math.sin(t * 9))) : 1.0;
+      const flicker = t > 3.8 && t < 11.4 ? (0.48 + 0.52 * Math.abs(Math.sin(t * 9))) : 1.0;
 
       const grad = ctx.createLinearGradient(0, 0, 0, 720);
-      grad.addColorStop(0, '#041736');
-      grad.addColorStop(1, '#0b3c66');
+      grad.addColorStop(0, '#169cc2');
+      grad.addColorStop(0.55, '#0d6e9e');
+      grad.addColorStop(1, '#06335e');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1280, 720);
 
-      // Light rays
+      // Sunlit turquoise light rays
       ctx.save();
-      for (let i = 0; i < 6; i += 1) {
-        const rx = 140 + i * 210 + panX * 0.5;
-        ctx.fillStyle = `rgba(56, 249, 215, ${0.1 * flicker})`;
+      for (let i = 0; i < 7; i += 1) {
+        const rx = 100 + i * 195 + panX * 0.5;
+        ctx.fillStyle = `rgba(165, 243, 252, ${0.18 * flicker})`;
         ctx.beginPath();
         ctx.moveTo(rx - 30, 0);
         ctx.lineTo(rx + 60, 0);
-        ctx.lineTo(rx + 180, 720);
+        ctx.lineTo(rx + 195, 720);
         ctx.lineTo(rx - 90, 720);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Glowing Coral Towers & Abacus Civilization
+      // Glowing Coral Towers & Golden Abacus Civilization
       for (let i = 0; i < 5; i += 1) {
         const tx = 180 + i * 230 - panX;
         const th = 220 + (i % 3) * 70;
-        ctx.fillStyle = '#0d2b52';
-        ctx.strokeStyle = flicker < 0.7 ? '#fb7185' : '#38f9d7';
-        ctx.lineWidth = 2.5;
+        ctx.fillStyle = '#15446b';
+        ctx.strokeStyle = flicker < 0.7 ? '#fb7185' : '#fbbf24';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(tx - 44, 620 - th, 88, th, 18);
+        ctx.roundRect(tx - 46, 620 - th, 92, th, 16);
         ctx.fill();
         ctx.stroke();
 
-        // Glowing miniature abacus rings on each tower
+        // Ornate golden rails & cyan/purple beads on each tower
         for (let r = 0; r < 3; r += 1) {
           ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(tx - 26, 620 - th + 48 + r * 28);
-          ctx.lineTo(tx + 26, 620 - th + 48 + r * 28);
+          ctx.moveTo(tx - 28, 620 - th + 48 + r * 28);
+          ctx.lineTo(tx + 28, 620 - th + 48 + r * 28);
           ctx.stroke();
-          ctx.fillStyle = flicker < 0.7 ? '#f43f5e' : '#38f9d7';
+          ctx.fillStyle = flicker < 0.7 ? '#ef4444' : (r % 2 === 0 ? '#38bdf8' : '#c084fc');
           ctx.beginPath();
-          ctx.arc(tx + Math.sin(t * 2 + r + i) * 16, 620 - th + 48 + r * 28, 7, 0, Math.PI * 2);
+          ctx.arc(tx + Math.sin(t * 2 + r + i) * 16, 620 - th + 48 + r * 28, 8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Ocean floor
-      ctx.fillStyle = '#071d3a';
+      // Ocean floor & coral framing
+      ctx.fillStyle = '#0e3c62';
       ctx.fillRect(0, 610, 1280, 110);
+      this.levelManager._drawCoralCluster(ctx, 75, 622, 105, '#a855f7', t, 0.9);
+      this.levelManager._drawCoralCluster(ctx, 1205, 622, 115, '#ec4899', t + 1, 0.9);
 
       // Moving Ocean Current Ribbon
-      ctx.strokeStyle = `rgba(56, 249, 215, ${0.45 * flicker})`;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 * flicker})`;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
       for (let x = 0; x <= 1280; x += 40) {
         const y = 320 + Math.sin(x * 0.012 + t * 2.6) * 32;
@@ -545,18 +550,18 @@
 
       // Ancient Incomplete Ledger Hologram (midway)
       if (t >= 3.5 && t <= 11.8) {
-        ctx.fillStyle = 'rgba(7, 25, 54, 0.84)';
+        ctx.fillStyle = 'rgba(7, 32, 68, 0.92)';
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(500, 130, 280, 130, 16);
+        ctx.roundRect(490, 125, 300, 130, 18);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = '#fde047';
         ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('ANCIENT LEDGER: UNSTABLE', 640, 175);
-        ctx.fillStyle = '#fb7185';
+        ctx.fillStyle = '#67e8f9';
         ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
         ctx.fillText('5 CHAMBERS REQUIRE BALANCE', 640, 214);
       }
@@ -573,33 +578,18 @@
       }
 
       ctx.restore();
-      this.animationManager.renderAmbient(ctx, flicker);
+      this.animationManager.renderAmbient(ctx, flicker, panX * 0.25);
     }
 
     _renderMenuBackdrop(ctx) {
       const t = this.globalTime;
-      const grad = ctx.createLinearGradient(0, 0, 0, 720);
-      grad.addColorStop(0, '#041530');
-      grad.addColorStop(1, '#0a335c');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1280, 720);
-
-      // Gentle underwater rays
-      ctx.save();
-      for (let i = 0; i < 5; i += 1) {
-        const bx = 180 + i * 240 + Math.sin(t * 0.35 + i) * 24;
-        ctx.fillStyle = 'rgba(56, 249, 215, 0.08)';
-        ctx.beginPath();
-        ctx.moveTo(bx - 40, 0);
-        ctx.lineTo(bx + 50, 0);
-        ctx.lineTo(bx + 160, 720);
-        ctx.lineTo(bx - 100, 720);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      this.animationManager.renderAmbient(ctx, 1.1);
+      const cfg = this.levelManager.getLevelConfig(1);
+      const mockLevel = {
+        theme: cfg.theme,
+        coralColors: cfg.theme.coralColors
+      };
+      this.levelManager.renderBackground(ctx, mockLevel, t, 0.15, Math.sin(t * 0.25) * 18);
+      this.animationManager.renderAmbient(ctx, 1.15, Math.sin(t * 0.25) * 18);
     }
   }
 
