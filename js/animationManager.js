@@ -32,6 +32,20 @@
           hue: Math.random() > 0.4 ? '#38f9d7' : '#fbbf24'
         });
       }
+
+      this.creatures = [];
+      for (let i = 0; i < 8; i += 1) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        this.creatures.push({
+          kind: i < 5 ? 'fish' : 'jelly',
+          x: Math.random() * 1280,
+          y: 110 + Math.random() * 440,
+          speed: (18 + Math.random() * 24) * dir,
+          size: 7 + Math.random() * 6,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 3 === 0 ? '#67e8f9' : i % 3 === 1 ? '#c084fc' : '#fde047'
+        });
+      }
     }
 
     spawnRipple(x, y, maxRadius = 180, color = '#fbbf24') {
@@ -99,6 +113,14 @@
         if (s.y > 720) s.y = 0;
       }
 
+      for (let i = 0; i < this.creatures.length; i += 1) {
+        const c = this.creatures[i];
+        c.x += c.speed * dt;
+        c.y += Math.sin(this.time * 1.4 + c.phase) * 9 * dt;
+        if (c.speed > 0 && c.x > 1320) c.x = -40;
+        if (c.speed < 0 && c.x < -40) c.x = 1320;
+      }
+
       for (let i = this.ripples.length - 1; i >= 0; i -= 1) {
         const rp = this.ripples[i];
         rp.life += dt;
@@ -158,6 +180,37 @@
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Background reef fish & glowing jellyfish silhouettes
+      for (let i = 0; i < this.creatures.length; i += 1) {
+        const c = this.creatures[i];
+        ctx.globalAlpha = 0.24 * Math.min(1.5, glowBoost);
+        ctx.fillStyle = c.color;
+        if (c.kind === 'fish') {
+          const dir = c.speed >= 0 ? 1 : -1;
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y, c.size, c.size * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(c.x - dir * c.size, c.y);
+          ctx.lineTo(c.x - dir * (c.size + 6), c.y - 4);
+          ctx.lineTo(c.x - dir * (c.size + 6), c.y + 4);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.size * 0.75, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = c.color;
+          ctx.lineWidth = 1.2;
+          for (let t = -1; t <= 1; t += 1) {
+            ctx.beginPath();
+            ctx.moveTo(c.x + t * 3.5, c.y);
+            ctx.lineTo(c.x + t * 4.5 + Math.sin(this.time * 3 + t) * 2, c.y + c.size);
+            ctx.stroke();
+          }
+        }
       }
       ctx.restore();
     }
