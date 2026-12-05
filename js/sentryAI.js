@@ -226,6 +226,17 @@
       const cy = this.y + this.h * 0.5 + Math.sin(this.bobTime) * 3.5;
 
       ctx.save();
+      // Acoustic sonar pulse ring when suspicious or investigating
+      if (this.state === SENTRY_STATES.SUSPICIOUS || this.state === SENTRY_STATES.INVESTIGATING) {
+        const pulseProg = (this.bobTime * 0.45) % 1;
+        const r = 24 + pulseProg * (this.hearingRange * 0.48);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - pulseProg) * 0.42})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // Vision cone (hidden when resting)
       if (this.state !== SENTRY_STATES.RESTING) {
         const coneColor = this.state === SENTRY_STATES.ALERT
