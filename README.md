@@ -27,6 +27,7 @@ Deep beneath the ocean lies an ancient bioluminescent coral civilization powered
 | `Tab` | Switch Abacus columns while interacting |
 | `Mouse Drag / Click` | Slide Abacus beads smoothly (slow = quiet, fast = loud) |
 | `R` | Restart current chamber |
+| `M` | Mute / unmute audio |
 | `ESC` | Pause game or step back from Abacus |
 
 ---
@@ -115,6 +116,6 @@ coral-abacus/
 
 ### Run Automated Test Suites (Node.js 22+)
 ```bash
-node --test tests/game.test.js tests/gameplay_sim.test.js
-node --test tests/e2e_browser.test.js
+npm run test:unit
+npm run test:e2e
 ```
