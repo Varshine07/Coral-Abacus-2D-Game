@@ -67,7 +67,7 @@
 
     _handleKeyDown(e) {
       const code = this._normalizeKey(e);
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(code)) {
         e.preventDefault();
       }
       if (!this.keys.has(code)) {

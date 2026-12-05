@@ -163,7 +163,7 @@ test('Every abacus node in all 5 levels is physically reachable and solvable via
       // Solve node via actual panel layout pointer clicks
       const layout = node.computePanelLayout();
       const startX = layout.x + 32;
-      const topY = layout.y + 108;
+      const topY = layout.topY;
 
       for (let c = 0; c < node.columns.length; c += 1) {
         const sol = findColumnSolution(node.columns[c]);

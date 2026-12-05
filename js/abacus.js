@@ -207,12 +207,13 @@
       const maxRails = Math.max(...this.columns.map((c) => c.rails.length), 2);
       const railStep = 58;
       const width = Math.min(1040, colCount * colWidth + (colCount - 1) * 18 + 64);
-      const height = 175 + maxRails * railStep;
+      const height = 220 + maxRails * railStep;
       const x = (1280 - width) * 0.5;
       const y = (720 - height) * 0.5 + 16;
+      const topY = y + 162;
       const closeBtn = { x: x + width - 46, y: y + 14, w: 30, h: 30 };
       const resetBtn = { x: x + width - 122, y: y + 14, w: 68, h: 30 };
-      return { x, y, width, height, colWidth, railStep, colGap: 18, closeBtn, resetBtn };
+      return { x, y, topY, width, height, colWidth, railStep, colGap: 18, closeBtn, resetBtn };
     }
 
     resetAllBeads() {
@@ -384,7 +385,7 @@
 
     _hitTestBead(mx, my, layout) {
       const startX = layout.x + 32;
-      const topY = layout.y + 108;
+      const topY = layout.topY;
       for (let c = 0; c < this.columns.length; c += 1) {
         const colX = startX + c * (layout.colWidth + layout.colGap);
         const railX = colX + 20;
@@ -527,7 +528,7 @@
 
       // Render columns
       const startX = x + 32;
-      const topY = y + 108;
+      const topY = layout.topY;
 
       for (let c = 0; c < this.columns.length; c += 1) {
         const col = this.columns[c];
@@ -554,7 +555,7 @@
 
         ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
         ctx.fillStyle = '#fde68a';
-        ctx.fillText(`TARGET: ${col.target}`, colX + colWidth * 0.5, colY + 37);
+        ctx.fillText(`TARGET: ${col.target}`, colX + colWidth * 0.5, colY + 38);
 
         // Center threshold divider (dormant left | active right)
         const railX = colX + 20;
@@ -565,19 +566,19 @@
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(midX, topY - 18);
-        ctx.lineTo(midX, colY + colH - 42);
+        ctx.moveTo(midX, topY - 22);
+        ctx.lineTo(midX, colY + colH - 36);
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Active zone tint on right half & subtle zone labels
         ctx.fillStyle = 'rgba(56, 249, 215, 0.06)';
-        ctx.fillRect(midX, topY - 18, railX + railW - midX, colH - 68);
-        ctx.font = 'bold 9px "Trebuchet MS", sans-serif';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-        ctx.fillText('OFF', railX + railW * 0.25, topY - 22);
-        ctx.fillStyle = 'rgba(56, 249, 215, 0.78)';
-        ctx.fillText('ACTIVE', railX + railW * 0.75, topY - 22);
+        ctx.fillRect(midX, topY - 22, railX + railW - midX, (colY + colH - 36) - (topY - 22));
+        ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+        ctx.fillText('OFF', railX + railW * 0.25, colY + 58);
+        ctx.fillStyle = 'rgba(56, 249, 215, 0.85)';
+        ctx.fillText('ACTIVE', railX + railW * 0.75, colY + 58);
 
         // Horizontal rails and beads
         for (let r = 0; r < col.rails.length; r += 1) {
