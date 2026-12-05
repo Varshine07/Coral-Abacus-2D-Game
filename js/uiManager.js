@@ -421,15 +421,12 @@
       }
       barrierDot.textContent = level.barriers.length ? `Tide Gate: ${bStatus}` : 'Tide Gate: Clear';
 
-      // Top-center seashell tutorial pill
+      // Top-center seashell tutorial pill (hidden while Abacus panel is open to keep crystal crest clear)
       const tutEl = this._els['hud-tutorial-banner'];
       const tutText = this._els['hud-tutorial-text'];
       if (level.tutorialSteps && level.tutorialSteps.length && !isInteracting) {
         const stepIdx = Math.min(level.tutorialSteps.length - 1, solvedCount);
         if (tutText) tutText.textContent = level.tutorialSteps[stepIdx];
-        tutEl.classList.remove('hidden');
-      } else if (isInteracting) {
-        if (tutText) tutText.textContent = 'Slide the beads to balance the columns!';
         tutEl.classList.remove('hidden');
       } else {
         tutEl.classList.add('hidden');

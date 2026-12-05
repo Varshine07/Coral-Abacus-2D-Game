@@ -21,20 +21,21 @@
 .hud-layer {
   flex-direction: column;
   justify-content: space-between;
-  padding: 10px 14px 12px;
+  padding: 8px 14px 8px;
 }
 
 .hud-top-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+  flex-wrap: nowrap;
 }
 
 .hud-logo-slot {
   flex-shrink: 0;
-  width: 168px;
+  width: clamp(118px, 12vw, 158px);
   margin-top: -4px;
 }
 
@@ -49,8 +50,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .hud-gold-pill {
@@ -280,18 +281,23 @@
 }
 
 .hud-controls-card {
-  padding: 9px 14px;
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.78rem;
+  padding: 6px 12px;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 14px;
+  row-gap: 3px;
+  align-items: center;
+  font-size: 0.72rem;
+  max-height: 68px;
 }
 
 .hud-controls-title {
+  grid-column: 1 / -1;
   font-weight: 800;
   color: #fde047;
-  margin-bottom: 2px;
+  font-size: 0.74rem;
+  line-height: 1.1;
 }
 
 .hud-control-row {
