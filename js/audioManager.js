@@ -204,6 +204,12 @@
         case 'barrier':
           this.playTone(130, 0.28, 'triangle', 95, 0.32);
           break;
+        case 'step':
+          this.playTone(185, 0.055, 'sine', 150, 0.1);
+          break;
+        case 'hide':
+          this.playTone(260, 0.08, 'sine', 210, 0.14);
+          break;
         case 'level_complete':
           [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
             setTimeout(() => this.playTone(n, 0.28, 'sine', null, 0.36), idx * 95);

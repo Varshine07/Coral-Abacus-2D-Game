@@ -108,6 +108,7 @@
 
       // Natural noise decay
       this.noise = Math.max(0, this.noise - 24 * dt);
+      if (this.stepSoundTimer > 0) this.stepSoundTimer -= dt;
 
       if (isInteracting) {
         this.vx = 0;
